@@ -139,7 +139,8 @@ const emptyBox = (msg) => `<div class="empty-box">${escapeHtml(msg)}</div>`;
 
 // ---------- Páginas ----------
 
-const PROJECT_ORDER = ["james", "confeita", "aurelius", "jamesherdr", "sge"];
+const PROJECT_ORDER = ["confeita", "james", "aurelius", "sge", "jamesherdr", "chevelle", "site-pessoal"];
+const FEATURED_PROJECTS = ["confeita", "james", "aurelius"];
 
 function sortProjects(projects) {
   return [...projects].sort((a, b) => {
@@ -149,9 +150,9 @@ function sortProjects(projects) {
   });
 }
 
-function renderProjectsGrid(projects) {
+function renderProjectsGrid(projects, extraClass = "") {
   const list = sortProjects(projects);
-  return `<ul class="projects-grid">${list
+  return `<ul class="projects-grid${extraClass ? ` ${extraClass}` : ""}">${list
     .map((p) => `<li class="project-card">
   <h3><a href="${escapeAttr(p.route)}">${escapeHtml(p.title)}</a></h3>
   <p>${escapeHtml(p.description)}</p>
@@ -160,19 +161,32 @@ function renderProjectsGrid(projects) {
     .join("")}</ul>`;
 }
 
-function homeBody(page, posts) {
+function homeBody(page, posts, projects = []) {
   const recent = posts.slice(0, 10);
+  const featured = FEATURED_PROJECTS
+    .map((slug) => projects.find((p) => p.slug === slug))
+    .filter(Boolean);
   const toggle = recent.length
     ? `<div class="view-toggle" role="group" aria-label="Modo de visualização">
   <button type="button" data-view-btn="list" aria-pressed="true">Lista</button>
   <button type="button" data-view-btn="grid" aria-pressed="false">Grade</button>
 </div>`
     : "";
+  const featuredSection = featured.length
+    ? `<section class="home-projects">
+    <div class="section-header">
+      <h2>Projetos</h2>
+      <a class="section-header__link" href="/projetos/">Todos os projetos <span class="archive-arrow" aria-hidden="true">→</span></a>
+    </div>
+    ${renderProjectsGrid(featured, "projects-grid--featured")}
+  </section>`
+    : "";
   return `<div class="shell listing">
   <section class="intro">
     <h1>${escapeHtml(site.title)}</h1>
     <div class="intro__copy">${renderMarkdown(page.body)}</div>
   </section>
+  ${featuredSection}
   <section class="home-posts" data-posts-view="list">
     <div class="section-header">
       <h2>Artigos recentes</h2>
@@ -181,7 +195,7 @@ function homeBody(page, posts) {
         ${toggle}
       </div>
     </div>
-    ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Nenhum artigo publicado ainda.")}
+    ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Ainda não publiquei nenhum artigo.")}
     <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
   </section>
 </div>`;
@@ -206,7 +220,7 @@ function archiveBody(posts) {
   </div>`;
   return `<div class="shell listing">
   <header class="listing-header"><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}, do mais recente para o mais antigo.</p></header>
-  ${posts.length ? `${filter}<div data-archive-list>${renderMonthGroups(posts)}</div><div class="empty-box" data-archive-empty hidden>Nenhum artigo corresponde ao filtro.</div>` : emptyBox("Nenhum artigo publicado ainda.")}
+  ${posts.length ? `${filter}<div data-archive-list>${renderMonthGroups(posts)}</div><div class="empty-box" data-archive-empty hidden>Nenhum artigo corresponde ao filtro.</div>` : emptyBox("Ainda não publiquei nenhum artigo.")}
 </div>`;
 }
 
@@ -519,7 +533,7 @@ function renderLlms(pages, projects, posts) {
     .map((s) => pages.find((p) => p.slug === s))
     .filter(Boolean)
     .concat(pages.filter((p) => !["inicio", "sobre", "projetos"].includes(p.slug)));
-  const publishedProjects = projects.filter((p) => !p.draft);
+  const publishedProjects = sortProjects(projects.filter((p) => !p.draft));
   return [
     `# ${site.title}`,
     "",
@@ -556,7 +570,7 @@ function renderLlmsFull(pages, projects, posts) {
   for (const p of pages) {
     parts.push("---", "", `## ${p.slug === "inicio" ? "Início" : p.title}`, "", `URL: ${site.url}${p.route}`, "", p.body.trim(), "");
   }
-  for (const p of projects.filter((item) => !item.draft)) {
+  for (const p of sortProjects(projects.filter((item) => !item.draft))) {
     parts.push("---", "", `## ${p.title}`, "", `URL: ${site.url}${p.route}`, "", p.body.trim(), "");
   }
   for (const p of posts) {
@@ -680,7 +694,7 @@ async function build() {
       description: page.description,
       path: page.route,
       body: isHome
-        ? homeBody(page, posts)
+        ? homeBody(page, posts, projects)
         : isProjectsIndex
           ? projectsIndexBody(page, projects, md)
           : staticPageBody(page, "", md),
