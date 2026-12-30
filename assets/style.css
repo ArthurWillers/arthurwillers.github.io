@@ -24,12 +24,16 @@
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --tok-c: #797268;
-  --tok-s: #7c4d24;
-  --tok-k: #b8441e;
-  --tok-n: #8a5a18;
-  --tok-t: #3c362e;
-  --tok-v: #5a486b;
+  --tok-comment: #6b6459;
+  --tok-punct: #6e675d;
+  --tok-ctrl: #b53816;
+  --tok-kw: #7a358c;
+  --tok-fn: #1a5c8f;
+  --tok-class: #8f540a;
+  --tok-var: #9e2f56;
+  --tok-str: #3a4b96;
+  --tok-num: #a85110;
+  --tok-op: #7b5324;
   color-scheme: light;
 }
 
@@ -47,12 +51,16 @@ html.dark {
   --border: #2e2b26;
   --border-strong: #413c35;
   --focus: #e57a52;
-  --tok-c: #8e877c;
-  --tok-s: #d9a874;
-  --tok-k: #e57a52;
-  --tok-n: #e0bc78;
-  --tok-t: #e3ddd1;
-  --tok-v: #bfa9d1;
+  --tok-comment: #827a6e;
+  --tok-punct: #958c7e;
+  --tok-ctrl: #f07c54;
+  --tok-kw: #cb8fe3;
+  --tok-fn: #6cb8eb;
+  --tok-class: #e8b968;
+  --tok-var: #e884a4;
+  --tok-str: #91a5f2;
+  --tok-num: #f0a356;
+  --tok-op: #d9ad73;
   color-scheme: dark;
 }
 
@@ -825,36 +833,69 @@ html.dark .theme-icon--dark { display: inline-flex; }
   padding: 1rem 1.1rem;
   font: 0.84rem/1.6 var(--mono);
 }
-.content pre code { border: 0; background: none; padding: 0; font: inherit; }
+.content pre code {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  line-height: 1.65;
+  tab-size: 2;
+  font-variant-ligatures: contextual;
+}
 .token.comment,
 .token.prolog,
 .token.doctype,
-.token.cdata { color: var(--tok-c); font-style: italic; }
-.token.punctuation { color: var(--ink-muted); }
+.token.cdata { color: var(--tok-comment); font-style: italic; }
+.token.punctuation { color: var(--tok-punct); }
+.token.operator,
+.token.entity,
+.token.url { color: var(--tok-op); }
 .token.string,
 .token.char,
 .token.attr-value,
-.token.template-string,
-.token.inserted { color: var(--tok-s); }
-.token.keyword,
-.token.operator,
-.token.important,
-.token.atrule,
-.token.deleted { color: var(--tok-k); }
+.token.template-punctuation { color: var(--tok-str); }
 .token.number,
 .token.boolean,
 .token.constant,
-.token.symbol,
-.token.regex { color: var(--tok-n); }
+.token.symbol { color: var(--tok-num); }
+.token.keyword,
+.token.atrule,
+.token.important,
+.token.delimiter { color: var(--tok-kw); font-weight: 500; }
+.token.keyword.control-flow,
+.token.keyword.module { color: var(--tok-ctrl); font-weight: 500; }
 .token.function,
+.token.method,
+.token.function-variable { color: var(--tok-fn); font-weight: 500; }
 .token.class-name,
+.token.known-class-name,
+.token.maybe-class-name,
+.token.builtin,
 .token.tag,
 .token.selector,
-.token.property,
-.token.builtin { color: var(--tok-t); font-weight: 500; }
+.token.namespace,
+.token.package,
+.token.type-hint,
+.token.return-type { color: var(--tok-class); font-weight: 500; }
+.token.identifier,
 .token.variable,
-.token.attr-name,
-.token.parameter { color: var(--tok-v); }
+.token.parameter,
+.token.property,
+.token.literal-property,
+.token.attr-name { color: var(--tok-var); }
+.token.interpolation { color: var(--ink); }
+.token.interpolation-punctuation { color: var(--tok-ctrl); font-weight: 500; }
+.token.regex-delimiter { color: var(--tok-ctrl); font-weight: 500; }
+.token.regex-source { color: var(--tok-op); }
+.token.regex .token.anchor { color: var(--tok-class); font-weight: 600; }
+.token.regex .token.escape,
+.token.regex .token.special-escape { color: var(--tok-var); }
+.token.regex .token.char-class-punctuation,
+.token.regex .token.group { color: var(--tok-kw); font-weight: 500; }
+.token.regex .token.char-set { color: var(--tok-str); font-weight: 500; }
+.token.regex .token.quantifier { color: var(--tok-fn); font-weight: 500; }
+.token.inserted { color: var(--tok-fn); background: color-mix(in srgb, var(--tok-fn) 10%, transparent); }
+.token.deleted { color: var(--tok-ctrl); background: color-mix(in srgb, var(--tok-ctrl) 10%, transparent); }
 
 .table-wrap { margin: 1.5rem 0 2rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .content table { width: 100%; border-collapse: collapse; font: 0.82rem/1.4 var(--sans); }

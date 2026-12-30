@@ -9,12 +9,15 @@ const prismDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "vendor
 // Ordem de dependências de gramáticas do Prism.
 const COMPONENTS = [
   "prism-core.min.js",
+  "prism-regex.min.js",
   "prism-markup.min.js",
   "prism-css.min.js",
   "prism-clike.min.js",
   "prism-javascript.min.js",
+  "prism-js-extras.min.js",
   "prism-markup-templating.min.js",
   "prism-php.min.js",
+  "prism-php-extras.min.js",
   "prism-typescript.min.js",
   "prism-bash.min.js",
   "prism-sql.min.js",
@@ -38,6 +41,13 @@ for (const file of COMPONENTS) {
 }
 
 const Prism = context.Prism;
+
+for (const lang of [Prism.languages.javascript, Prism.languages.typescript]) {
+  if (!lang) continue;
+  lang.identifier = /\b[a-zA-Z_$][\w$]*\b/;
+  const interp = lang["template-string"]?.inside?.interpolation?.inside;
+  if (interp) interp.identifier = /\b[a-zA-Z_$][\w$]*\b/;
+}
 
 const ALIASES = {
   js: "javascript",
