@@ -46,7 +46,7 @@ const ICONS = {
   github: bulkIcon("github", { size: 15, className: "footer-link__icon" }),
   linkedin: bulkIcon("linkedin", { size: 15, className: "footer-link__icon" }),
   x: bulkIcon("x", { size: 15, className: "footer-link__icon" }),
-  external: bulkIcon("external", { size: 13, className: "ext-icon" }),
+  external: bulkIcon("external", { size: 14, className: "icon-external" }),
 };
 
 const LOGO = `<svg class="wordmark__logo" viewBox="0 0 532 279" fill="none" aria-hidden="true" focusable="false"><path d="M437.983 266.635L10.9871 13.7351L267.767 267.605L521.637 10.8256L97.5502 268.575" stroke="currentColor" stroke-width="30" stroke-miterlimit="2.61313" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

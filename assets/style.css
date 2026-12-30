@@ -79,19 +79,24 @@ a { color: var(--primary); }
   display: inline;
 }
 
-.ext-icon {
+.icon-external {
   display: inline-block;
-  width: 0.85em;
-  height: 0.85em;
-  margin-inline-start: 0.2em;
-  vertical-align: -0.1em;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline-start: 0.22rem;
+  vertical-align: -0.14em;
   color: currentColor;
   flex-shrink: 0;
   transition: color 160ms ease;
 }
 
-.ext-link:hover .ext-icon,
-.ext-link:focus-visible .ext-icon {
+.footer-link .icon-external {
+  margin-inline-start: 0;
+  vertical-align: middle;
+}
+
+.ext-link:hover .icon-external,
+.ext-link:focus-visible .icon-external {
   color: var(--secondary);
 }
 

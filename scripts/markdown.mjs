@@ -163,7 +163,7 @@ export function isExternalUrl(href) {
   }
 }
 
-const EXTERNAL_ICON = bulkIcon("external", { size: 14, className: "ext-icon" });
+const EXTERNAL_ICON = bulkIcon("external", { size: 14, className: "icon-external" });
 const PREV_ICON = bulkIcon("chevronLeft", { size: 22 });
 const NEXT_ICON = bulkIcon("chevronRight", { size: 22 });
 
