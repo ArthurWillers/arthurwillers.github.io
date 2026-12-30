@@ -270,20 +270,55 @@ const MD_CHECK_ICON = bulkIcon("check", { size: 14, className: "copy-btn__icon c
 
 const REPO_URL = "https://github.com/ArthurWillers/arthurwillers.github.io";
 
+function formatTimeBr(isoDateTime) {
+  try {
+    return new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date(isoDateTime));
+  } catch {
+    return "";
+  }
+}
+
+function formatDateIsoBr(isoDateTime) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date(isoDateTime));
+    const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    return `${map.year}-${map.month}-${map.day}`;
+  } catch {
+    return String(isoDateTime || "").slice(0, 10);
+  }
+}
+
 function readGitHistory(sourcePath) {
   try {
     const out = execFileSync(
       "git",
-      ["log", "--follow", "--format=%H%x09%cs%x09%s", "--", sourcePath],
+      ["log", "--follow", "--format=%H%x09%cI%x09%s", "--", sourcePath],
       { cwd: rootDir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
     ).trim();
     if (!out) return [];
     return out
       .split(/\r?\n/)
       .map((line) => {
-        const [hash, date, ...rest] = line.split("\t");
-        if (!hash || !date) return null;
-        return { hash, short: hash.slice(0, 7), date, subject: rest.join("\t").trim() };
+        const [hash, iso, ...rest] = line.split("\t");
+        if (!hash || !iso) return null;
+        return {
+          hash,
+          short: hash.slice(0, 7),
+          iso,
+          date: formatDateIsoBr(iso),
+          time: formatTimeBr(iso),
+          subject: rest.join("\t").trim(),
+        };
       })
       .filter(Boolean);
   } catch {
@@ -373,15 +408,18 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
     .join("");
 
   const history = readGitHistory(post.sourcePath);
-  const lastEdited = history[0]?.date && history[0].date > post.date ? history[0].date : null;
-  const updatedMeta = lastEdited ? `<span aria-hidden="true">·</span><span>Atualizado em ${escapeHtml(formatDateLong(lastEdited))}</span>` : "";
+  const lastCommit = history.length > 1 || (history[0]?.date && history[0].date > post.date) ? history[0] : null;
+  const updatedLabel = lastCommit
+    ? `Atualizado em ${formatDateLong(lastCommit.date)}${lastCommit.time ? ` às ${lastCommit.time}` : ""}`
+    : null;
+  const updatedMeta = updatedLabel ? `<span aria-hidden="true">·</span><span>${escapeHtml(updatedLabel)}</span>` : "";
 
   const leftRailHtml = isLong
     ? `<aside class="post-rail-left" aria-label="Metadados e ações rápidas">
   <div class="rail-block">
     <p class="rail-title">Publicado</p>
     <p class="rail-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time></p>
-    ${lastEdited ? `<p class="rail-meta">Atualizado em ${escapeHtml(formatDateLong(lastEdited))}</p>` : ""}
+    ${updatedLabel ? `<p class="rail-meta">${escapeHtml(updatedLabel)}</p>` : ""}
     <p class="rail-meta">${minutes} min de leitura</p>
   </div>
   <div class="rail-block">
