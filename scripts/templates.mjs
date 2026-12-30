@@ -64,9 +64,11 @@ export function renderLayout({
   ogType = "website",
   publishedDate = null,
   markdownPath = null,
+  ogImage = null,
 }) {
   const fullTitle = title ? `${title} · ${site.title}` : site.title;
   const canonicalUrl = site.url + path;
+  const ogImageUrl = ogImage ? site.url + ogImage : `${site.url}/images/willers-logo.png`;
   const nav = site.nav
     .map((i) => `<a href="${escapeAttr(i.href)}"${isActive(i.href, path) ? ' aria-current="page"' : ""}>${escapeHtml(i.label)}</a>`)
     .join("");
@@ -87,7 +89,7 @@ export function renderLayout({
 <meta property="og:url" content="${escapeAttr(canonicalUrl)}">
 <meta property="og:site_name" content="${escapeAttr(site.title)}">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:image" content="${escapeAttr(site.url)}/images/willers-logo.png">
+<meta property="og:image" content="${escapeAttr(ogImageUrl)}">
 ${publishedDate ? `<meta property="article:published_time" content="${escapeAttr(publishedDate)}">\n` : ""}<meta name="twitter:card" content="summary">
 <meta name="twitter:site" content="${escapeAttr(site.author.xHandle)}">
 <meta name="twitter:title" content="${escapeAttr(title || site.title)}">

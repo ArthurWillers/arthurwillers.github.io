@@ -323,6 +323,56 @@ function renderLlmsFull(pages, projects, posts) {
   return parts.join("\n");
 }
 
+function wrapLines(text, maxChars = 28, maxLines = 3) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const w of words) {
+    if (!current) current = w;
+    else if ((current + " " + w).length <= maxChars) current += " " + w;
+    else {
+      lines.push(current);
+      current = w;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current);
+  return lines;
+}
+
+function renderOgSvg({ title, subtitle = "", kind = "" }) {
+  const lines = wrapLines(title, 26, 3);
+  const titleSvg = lines
+    .map((line, idx) => `<text x="96" y="${265 + idx * 78}" fill="#1f1d1a" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="600">${xml(line)}</text>`)
+    .join("\n  ");
+  const sub = wrapLines(subtitle, 62, 2);
+  const subBase = 265 + lines.length * 78 + 18;
+  const subSvg = sub
+    .map((line, idx) => `<text x="96" y="${subBase + idx * 36}" fill="#5a544c" font-family="system-ui, -apple-system, sans-serif" font-size="25">${xml(line)}</text>`)
+    .join("\n  ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f6f3ec"/>
+  <rect x="44" y="44" width="1112" height="542" rx="12" fill="#fbf9f4" stroke="#ddd6c9" stroke-width="2"/>
+  <g transform="translate(96, 98) scale(0.11)">
+    <path d="M437.983 266.635L10.9871 13.7351L267.767 267.605L521.637 10.8256L97.5502 268.575" fill="none" stroke="#1f1d1a" stroke-width="32" stroke-miterlimit="2.61313" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="172" y="122" fill="#1f1d1a" font-family="Georgia, serif" font-size="28" font-weight="600">${xml(site.title)}</text>
+  ${kind ? `<rect x="96" y="176" width="28" height="3" fill="#9c3d1e"/><text x="134" y="184" fill="#9c3d1e" font-family="ui-monospace, monospace" font-size="18" font-weight="600" letter-spacing="2">${xml(kind.toUpperCase())}</text>` : ""}
+  ${titleSvg}
+  ${subSvg}
+  <text x="96" y="546" fill="#8a7347" font-family="ui-monospace, monospace" font-size="20">${xml(site.host)}</text>
+</svg>
+`;
+}
+
+async function writeOgImage(name, data) {
+  const dir = path.join(distDir, "og");
+  await mkdir(dir, { recursive: true });
+  const file = `${slugify(name)}.svg`;
+  await writeFile(path.join(dir, file), renderOgSvg(data), "utf8");
+  return `/og/${file}`;
+}
+
 const robotsTxt = () => `User-agent: *
 Allow: /
 
@@ -359,12 +409,14 @@ async function build() {
 
   for (const project of projects) {
     const md = await writeMarkdownCopy(project.route, project.title, [project.description, project.updated && `Atualizado em ${project.updated}`], project.body);
+    const ogImage = await writeOgImage(`projeto-${project.slug}`, { title: project.title, subtitle: project.description, kind: "Projeto" });
     await writeRoute(project.route, renderLayout({
       title: project.title,
       description: project.description,
       path: project.route,
       body: staticPageBody(project),
       markdownPath: md,
+      ogImage,
     }));
     if (!project.draft) sitemap.push({ route: project.route, lastmod: project.updated || null });
   }
@@ -375,6 +427,7 @@ async function build() {
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i];
     const md = await writeMarkdownCopy(post.route, post.title, [post.description, `Publicado em ${post.date}`, post.tags.length && `Tags: ${post.tags.join(", ")}`], post.body);
+    const ogImage = await writeOgImage(`post-${post.slug}`, { title: post.title, subtitle: post.description, kind: formatDateLong(post.date) });
     await writeRoute(post.route, renderLayout({
       title: post.title,
       description: post.description,
@@ -383,6 +436,7 @@ async function build() {
       ogType: "article",
       publishedDate: post.date,
       markdownPath: md,
+      ogImage,
     }));
     if (!post.draft) sitemap.push({ route: post.route, lastmod: post.date });
   }
