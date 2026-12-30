@@ -3,7 +3,7 @@
 
 const PATHS = {
   // Seta diagonal para fora (links externos, com respiro dentro da área viva 2..22)
-  external: `<rect x="3.5" y="6.5" width="14" height="14" rx="3.5" fill="currentColor" opacity="0.32"/><path class="i-ext-arrow" d="M10.5 13.5 18.8 5.2m0 0h-4.6m4.6 0v4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  external: `<rect x="3.5" y="6.5" width="14" height="14" rx="3.5" fill="currentColor" opacity="0.34"/><path class="i-ext-arrow" d="M10.5 13.5 18.8 5.2m0 0h-4.6m4.6 0v4.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`,
 
   // Busca (lente centrada + cabo a 45° exato)
   search: `<circle cx="10.75" cy="10.75" r="6.75" fill="currentColor" opacity="0.28"/><circle cx="10.75" cy="10.75" r="6.75" stroke="currentColor" stroke-width="2.2"/><path d="M15.65 15.65 20.25 20.25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,

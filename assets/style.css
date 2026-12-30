@@ -82,6 +82,10 @@ a { color: var(--primary); }
   display: inline;
 }
 
+.ext-tail {
+  white-space: nowrap;
+}
+
 .icon-external {
   display: inline-block;
   width: 0.875rem;

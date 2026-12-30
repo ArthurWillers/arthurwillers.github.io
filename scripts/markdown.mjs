@@ -204,7 +204,12 @@ export function renderInline(text) {
       ]
         .filter(Boolean)
         .join(" ");
-      return `<a ${attrs}>${label}${external ? EXTERNAL_ICON : ""}</a>`;
+      if (!external) return `<a ${attrs}>${label}</a>`;
+      const lastSpace = label.lastIndexOf(" ");
+      const inner = lastSpace >= 0
+        ? `${label.slice(0, lastSpace + 1)}<span class="ext-tail">${label.slice(lastSpace + 1)}${EXTERNAL_ICON}</span>`
+        : `<span class="ext-tail">${label}${EXTERNAL_ICON}</span>`;
+      return `<a ${attrs}>${inner}</a>`;
     },
   );
 
