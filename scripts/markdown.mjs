@@ -400,9 +400,9 @@ export function renderMarkdown(markdown) {
     let paraText = paraLines.join(" ");
     let noJustify = nextNoJustify;
     nextNoJustify = false;
-    if (/<!--\s*no-justify\s*-->/i.test(paraText)) {
+    if (/^<!--\s*no-justify\s*-->/i.test(paraText)) {
       noJustify = true;
-      paraText = paraText.replace(/<!--\s*no-justify\s*-->\s*/gi, "").trim();
+      paraText = paraText.replace(/^<!--\s*no-justify\s*-->\s*/i, "").trim();
     }
     blocks.push(`<p${noJustify ? ' class="no-justify"' : ""}>${renderInline(paraText)}</p>`);
   }
