@@ -248,11 +248,12 @@ ${entries.map((e) => `  <url><loc>${xml(site.url + e.route)}</loc>${e.lastmod ? 
 `;
 }
 
-function renderLlms(pages, posts) {
+function renderLlms(pages, projects, posts) {
   const ordered = ["inicio", "sobre", "projetos", "agora"]
     .map((s) => pages.find((p) => p.slug === s))
     .filter(Boolean)
     .concat(pages.filter((p) => !["inicio", "sobre", "projetos", "agora"].includes(p.slug)));
+  const publishedProjects = projects.filter((p) => !p.draft);
   return [
     `# ${site.title}`,
     "",
@@ -265,6 +266,9 @@ function renderLlms(pages, posts) {
     ...ordered.map((p) => `- [${p.slug === "inicio" ? "Início" : p.title}](${site.url}${p.route}index.md): ${p.description}`),
     `- [Arquivo](${site.url}/arquivo/): todos os artigos agrupados por mês.`,
     `- [Tags](${site.url}/tags/): artigos por assunto.`,
+    ...(publishedProjects.length
+      ? ["", "## Projetos", "", ...publishedProjects.map((p) => `- [${p.title}](${site.url}${p.route}index.md): ${p.description}`)]
+      : []),
     "",
     "## Artigos",
     "",
@@ -281,10 +285,13 @@ function renderLlms(pages, posts) {
   ].join("\n");
 }
 
-function renderLlmsFull(pages, posts) {
+function renderLlmsFull(pages, projects, posts) {
   const parts = [`# ${site.title}`, "", `> ${site.description}`, ""];
   for (const p of pages) {
     parts.push("---", "", `## ${p.slug === "inicio" ? "Início" : p.title}`, "", `URL: ${site.url}${p.route}`, "", p.body.trim(), "");
+  }
+  for (const p of projects.filter((item) => !item.draft)) {
+    parts.push("---", "", `## ${p.title}`, "", `URL: ${site.url}${p.route}`, "", p.body.trim(), "");
   }
   for (const p of posts) {
     parts.push("---", "", `## ${p.title}`, "", `URL: ${site.url}${p.route}`, `Data: ${p.date}`, p.tags.length ? `Tags: ${p.tags.join(", ")}` : "", "", p.body.trim(), "");
@@ -379,10 +386,10 @@ async function build() {
   await writeFile(path.join(distDir, "rss.xml"), renderRss(published), "utf8");
   await writeFile(path.join(distDir, "sitemap.xml"), renderSitemap(sitemap), "utf8");
   await writeFile(path.join(distDir, "robots.txt"), robotsTxt(), "utf8");
-  await writeFile(path.join(distDir, "llms.txt"), renderLlms(pages, published), "utf8");
-  await writeFile(path.join(distDir, "llms-full.txt"), renderLlmsFull(pages, published), "utf8");
+  await writeFile(path.join(distDir, "llms.txt"), renderLlms(pages, projects, published), "utf8");
+  await writeFile(path.join(distDir, "llms-full.txt"), renderLlmsFull(pages, projects, published), "utf8");
 
-  console.log(`Build concluído: ${pages.length} página(s), ${published.length} artigo(s) publicado(s), ${allPosts.length - published.length} rascunho(s)${includeDrafts ? " (incluídos no preview)" : " ignorado(s)"}.`);
+  console.log(`Build concluído: ${pages.length} página(s), ${projects.length} projeto(s), ${published.length} artigo(s) publicado(s), ${allPosts.length - published.length} rascunho(s)${includeDrafts ? " (incluídos no preview)" : " ignorado(s)"}.`);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
