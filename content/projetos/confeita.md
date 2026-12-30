@@ -1,14 +1,10 @@
 ---
 title: Confeita
 slug: confeita
-description: Ferramenta de confeitaria caseira em Laravel/Blade usada no dia a dia.
+description: Sistema de confeitaria caseira que fiz pra minha mãe. Ela usa no celular pra controlar encomendas, custos e o cardápio.
 ---
 
-Confeita é uma ferramenta feita para apoiar a rotina de confeitaria caseira, construída em Laravel e Blade.
-
-## Estado atual
-
-Está em uso real pela minha mãe no dia a dia, resolvendo necessidades práticas do trabalho dela.
+Minha mãe faz confeitaria em casa e controlava tudo num caderno e no WhatsApp. Fiz o Confeita pra ela: encomendas e agenda, custo das receitas com preço dos insumos, estoque, clientes, cardápio em PDF pra mandar no WhatsApp e rifa com Pix. É Laravel com Livewire, pensado primeiro pro celular, auto-hospedado e de código aberto (MIT). Ela já usa no dia a dia, então qualquer mudança tem que respeitar quem tá do outro lado da tela.
 
 ## Links
 

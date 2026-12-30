@@ -1,18 +1,16 @@
 ---
 title: Sobre
 slug: sobre
-description: Sobre Arthur Willers — formação, ferramentas usadas no dia a dia, projetos e contato.
+description: Sobre Arthur Willers — formação, tecnologias do dia a dia, projetos e contato.
 ---
 
-Moro em Três Passos, RS, e curso Bacharelado em Ciência da Computação no Instituto Federal Farroupilha (IFFar), Campus Frederico Westphalen. Antes da graduação, fiz o Técnico em Informática no próprio IFFar (2023–2025), estagiei na Prefeitura de Santo Augusto e fui bolsista de extensão no SGE entre junho de 2025 e dezembro de 2026.
+Estudo Ciência da Computação no IFFar, em Frederico Westphalen, e moro em Três Passos. Trabalho mais com PHP e Laravel; JavaScript eu uso quando precisa. No tempo livre eu faço os projetos daqui de baixo, quase sempre pra resolver um problema meu ou de alguém perto de mim.
 
-## No dia a dia
+Antes da graduação, fiz o Técnico em Informática no próprio IFFar (2023–2025), estagiei na Prefeitura de Santo Augusto e fui bolsista de extensão no [SGE](/projetos/sge/) entre junho de 2025 e dezembro de 2026.
 
-- Laravel, PHP e Livewire, que são meu foco principal.
-- HTML, CSS e JavaScript puro quando a tela pede algo leve.
-- Linux e terminal para programar e manter serviços auto-hospedados.
+## Projetos
 
-Mantenho o [James](/projetos/james/), o [Confeita](/projetos/confeita/), o [Aurelius](/projetos/aurelius/) e o [JamesHerdr](/projetos/jamesherdr/), além do histórico no [SGE](/projetos/sge/). O estado real de cada um está na página de [Projetos](/projetos/).
+Mantenho o [Confeita](/projetos/confeita/), o [James](/projetos/james/), o [Aurelius](/projetos/aurelius/), o [JamesHerdr](/projetos/jamesherdr/), o [Chevelle](/projetos/chevelle/) e este [Site pessoal](/projetos/site-pessoal/), além da participação no [SGE](/projetos/sge/). A lista completa está em [Projetos](/projetos/).
 
 ## Contato
 

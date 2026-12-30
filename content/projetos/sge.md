@@ -1,20 +1,10 @@
 ---
 title: SGE
 slug: sge
-description: Sistema de gestão de estágios do IFFar, no qual atuei como bolsista de extensão (jun/2025–dez/2026).
+description: Sistema de gestão de estágios do IFFar. Trabalhei nele como bolsista de extensão, de junho de 2025 a dezembro de 2026.
 ---
 
-O SGE é o sistema de gestão de estágios do Instituto Federal Farroupilha (IFFar), desenvolvido em PHP/Laravel e mantido na organização [sge-suite](https://github.com/sge-suite).
-
-## Estado atual
-
-Participei do projeto como bolsista de extensão entre junho de 2025 e dezembro de 2026. O ciclo da minha bolsa encerrou e minha participação no projeto foi concluída.
-
-## Links
-
-- Organização: [github.com/sge-suite](https://github.com/sge-suite)
-- Repositório principal: [github.com/sge-suite/sge](https://github.com/sge-suite/sge)
-- Documentação: [github.com/sge-suite/docs](https://github.com/sge-suite/docs)
+No SGE eu trabalhei na manutenção e em funcionalidades novas do sistema de gestão de estágios do IFFar, pensando em aluno, orientador e empresa. Foi onde eu aprendi a mexer em sistema grande, com regra de verdade e gente de verdade dependendo dele.
 
 <!-- no-justify -->
 [Voltar para Projetos](/projetos/)
