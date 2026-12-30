@@ -11,6 +11,6 @@
     "check": "node scripts/check.mjs",
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
-    "preview": "BUILD_DRAFTS=1 node scripts/build.mjs && node scripts/dev.mjs"
+    "preview": "node scripts/dev.mjs"
   }
 }

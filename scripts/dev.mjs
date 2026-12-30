@@ -1,11 +1,46 @@
+import { execFileSync } from "node:child_process";
+import { watch } from "node:fs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const distDir = path.join(rootDir, "dist");
+const outDirName = ".preview-dist";
+const distDir = path.join(rootDir, outDirName);
 const port = Number(process.env.PORT || 4173);
+
+function runPreviewBuild({ throwOnError = false } = {}) {
+  try {
+    execFileSync(process.execPath, [path.join(rootDir, "scripts", "build.mjs")], {
+      cwd: rootDir,
+      stdio: "inherit",
+      env: { ...process.env, BUILD_DRAFTS: "1", OUT_DIR: outDirName },
+    });
+  } catch (err) {
+    if (throwOnError) throw err;
+    console.error("Falha ao reconstruir preview:", err.message || err);
+  }
+}
+
+runPreviewBuild({ throwOnError: true });
+
+let rebuildTimer = null;
+const scheduleRebuild = () => {
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(() => runPreviewBuild(), 200);
+};
+
+for (const target of ["content", "assets", "scripts", "static", "site.config.mjs"]) {
+  const full = path.join(rootDir, target);
+  try {
+    watch(full, { recursive: target !== "site.config.mjs" }, scheduleRebuild);
+  } catch {
+    try {
+      watch(full, scheduleRebuild);
+    } catch {}
+  }
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -66,5 +101,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  console.log(`Preview local em http://127.0.0.1:${port}`);
+  console.log(`Preview local (com rascunhos) em http://127.0.0.1:${port}`);
 });
