@@ -113,8 +113,9 @@ function renderRow(post) {
   <div class="index-row__body">
     <h3><a href="${escapeAttr(post.route)}" style="view-transition-name:${vt}">${escapeHtml(post.title)}</a></h3>
     ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
+    ${renderTags(post.tags)}
   </div>
-  ${renderTags(post.tags)}
+  <span class="index-row__arrow" aria-hidden="true">→</span>
 </li>`;
 }
 
@@ -138,11 +139,16 @@ const emptyBox = (msg) => `<div class="empty-box">${escapeHtml(msg)}</div>`;
 // ---------- Páginas ----------
 
 function homeBody(page, posts) {
-  const recent = posts.slice(0, 20);
+  const recent = posts.slice(0, 10);
   return `<div class="shell listing">
-  <section class="intro">${renderMarkdown(page.body)}</section>
-  <div class="section-header"><h2>Artigos recentes</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
-  ${recent.length ? renderMonthGroups(recent) : emptyBox("Nenhum artigo publicado ainda.")}
+  <section class="intro">
+    <p class="eyebrow">Notas &amp; Projetos</p>
+    <h1>${escapeHtml(site.title)}</h1>
+    <div class="intro__copy">${renderMarkdown(page.body)}</div>
+  </section>
+  <p class="eyebrow">Artigos recentes</p>
+  <div class="section-header"><h2>Escrita</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
+  ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Nenhum artigo publicado ainda.")}
   <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
 </div>`;
 }
@@ -153,7 +159,7 @@ function archiveBody(posts) {
     <span class="archive-filter__status" data-archive-status aria-live="polite"></span>
   </div>`;
   return `<div class="shell listing">
-  <header class="listing-header"><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo publicado" : "artigos publicados"}, do mais recente para o mais antigo.</p></header>
+  <header class="listing-header"><p class="eyebrow">Índice</p><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo publicado" : "artigos publicados"}, do mais recente para o mais antigo.</p></header>
   ${posts.length ? `${filter}<div data-archive-list>${renderMonthGroups(posts)}</div><div class="empty-box" data-archive-empty hidden>Nenhum artigo corresponde ao filtro.</div>` : emptyBox("Nenhum artigo publicado ainda.")}
 </div>`;
 }
@@ -182,13 +188,14 @@ function contentClass(doc) {
   return doc.justify === false ? "content content--no-justify" : "content";
 }
 
-function staticPageBody(page) {
+function staticPageBody(page, eyebrow = "") {
   const updated = page.updated
-    ? `<div class="article-meta"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(page.updated))}</span></div>`
+    ? `<div class="article-meta article-meta--mono"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(page.updated))}</span></div>`
     : "";
   return `<div class="article-page">
   <article class="article">
     <header class="article-header">
+      ${eyebrow ? `<p class="eyebrow">${escapeHtml(eyebrow)}</p>` : ""}
       <h1>${escapeHtml(page.title)}</h1>
       ${updated}
     </header>
@@ -428,7 +435,7 @@ async function build() {
       title: project.title,
       description: project.description,
       path: project.route,
-      body: staticPageBody(project),
+      body: staticPageBody(project, "Projeto"),
       markdownPath: md,
       ogImage,
     }));
