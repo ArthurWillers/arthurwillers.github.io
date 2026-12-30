@@ -1,37 +1,37 @@
-// Ícones SVG próprios no estilo bulk (forma preenchida arredondada + camada em segunda opacidade).
+// Ícones SVG próprios no estilo bulk (geometria exata em viewBox 24x24, forma sólida + camada em segunda opacidade).
 // Zero dependências externas e zero emojis/glifos Unicode.
 
 const PATHS = {
   // Seta diagonal para fora (links externos)
-  external: `<rect x="3" y="5" width="14" height="16" rx="3.5" fill="currentColor" opacity="0.28"/><path d="M10.25 13.75 18.5 5.5m0 0H13m5.5 0V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  external: `<rect x="3" y="6" width="15" height="15" rx="4" fill="currentColor" opacity="0.32"/><path d="M10.5 13.5 19.5 4.5m0 0h-5.25m5.25 0v5.25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
 
-  // Busca
-  search: `<circle cx="11" cy="11" r="7.5" fill="currentColor" opacity="0.28"/><path d="M11 5.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Zm0-2a7.5 7.5 0 0 1 5.95 12.04l3.5 3.5a1.25 1.25 0 0 1-1.77 1.77l-3.5-3.5A7.5 7.5 0 1 1 11 3.5Z" fill="currentColor"/>`,
+  // Busca (lente centrada + cabo a 45° exato)
+  search: `<circle cx="10.75" cy="10.75" r="6.75" fill="currentColor" opacity="0.28"/><circle cx="10.75" cy="10.75" r="6.75" stroke="currentColor" stroke-width="2.2"/><path d="M15.65 15.65 20.25 20.25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
 
-  // Tema escuro (lua)
-  moon: `<circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.18"/><path d="M19.8 13.4a7.8 7.8 0 0 1-9.2-9.2 1 1 0 0 0-1.2-1.15A9 9 0 1 0 20.95 14.6a1 1 0 0 0-1.15-1.2Z" fill="currentColor"/>`,
+  // Tema escuro (lua crescente por interseção exata de círculos r=8.5 e r=7 + estrela de 4 pontas)
+  moon: `<path d="M17.2 4.4Q17.2 7 19.8 7Q17.2 7 17.2 9.6Q17.2 7 14.6 7Q17.2 7 17.2 4.4Z" fill="currentColor" opacity="0.42"/><path d="M10.69 3.60A8.5 8.5 0 1 0 20.40 13.31A7 7 0 0 1 10.69 3.60Z" fill="currentColor"/>`,
 
-  // Tema claro (sol)
-  sun: `<circle cx="12" cy="12" r="9.5" fill="currentColor" opacity="0.22"/><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.4v2M12 19.6v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.4 12h2M19.6 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>`,
+  // Tema claro (disco solar sólido + 8 raios simétricos em segunda opacidade)
+  sun: `<path d="M19.80 12.00L21.60 12.00M17.52 17.52L18.79 18.79M12.00 19.80L12.00 21.60M6.48 17.52L5.21 18.79M4.20 12.00L2.40 12.00M6.48 6.48L5.21 5.21M12.00 4.20L12.00 2.40M17.52 6.48L18.79 5.21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.42"/><circle cx="12" cy="12" r="5" fill="currentColor"/>`,
 
-  // Menu mobile
-  menu: `<rect x="3" y="4.5" width="18" height="15" rx="4" fill="currentColor" opacity="0.18"/><rect x="6" y="7.5" width="12" height="2.2" rx="1.1" fill="currentColor"/><rect x="6" y="11" width="9" height="2.2" rx="1.1" fill="currentColor" opacity="0.65"/><rect x="6" y="14.5" width="12" height="2.2" rx="1.1" fill="currentColor"/>`,
+  // Menu mobile (badge quadrado padronizado + 3 barras centradas)
+  menu: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><rect x="6.5" y="7.1" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="10.95" width="8.2" height="2.1" rx="1.05" fill="currentColor" opacity="0.62"/><rect x="6.5" y="14.8" width="11" height="2.1" rx="1.05" fill="currentColor"/>`,
 
   // Controles de carrossel e navegação
-  chevronLeft: `<rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="currentColor" opacity="0.18"/><path d="M13.8 7.6 9.4 12l4.4 4.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
-  chevronRight: `<rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="currentColor" opacity="0.18"/><path d="M10.2 7.6 14.6 12l-4.4 4.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  chevronLeft: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M13.75 7.5 9.25 12l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  chevronRight: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M10.25 7.5 14.75 12l-4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
 
-  // RSS
-  rss: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.22"/><circle cx="7.8" cy="16.2" r="1.8" fill="currentColor"/><path d="M6.5 11.2a6.3 6.3 0 0 1 6.3 6.3M6.5 6.8a10.7 10.7 0 0 1 10.7 10.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+  // RSS (arcos centrados dentro do badge)
+  rss: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><circle cx="8.2" cy="15.8" r="1.65" fill="currentColor"/><path d="M7.2 11.4a5.4 5.4 0 0 1 5.4 5.4M7.2 7.4a9.4 9.4 0 0 1 9.4 9.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>`,
 
   // GitHub
-  github: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.2"/><path d="M12 5.4a6.7 6.7 0 0 0-2.12 13.06c.34.06.46-.14.46-.32v-1.22c-1.86.4-2.25-.79-2.25-.79-.3-.77-.74-.98-.74-.98-.61-.42.05-.41.05-.41.67.05 1.03.69 1.03.69.6 1.02 1.56.73 1.94.56.06-.43.23-.73.42-.9-1.49-.17-3.05-.74-3.05-3.3 0-.73.26-1.33.69-1.8-.07-.17-.3-.85.07-1.77 0 0 .56-.18 1.84.69a6.4 6.4 0 0 1 3.35 0c1.28-.87 1.84-.69 1.84-.69.37.92.14 1.6.07 1.77.43.47.69 1.07.69 1.8 0 2.57-1.57 3.13-3.06 3.3.24.21.45.62.45 1.25v1.85c0 .18.12.39.46.32A6.7 6.7 0 0 0 12 5.4Z" fill="currentColor"/>`,
+  github: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M12 5.4a6.7 6.7 0 0 0-2.12 13.06c.34.06.46-.14.46-.32v-1.22c-1.86.4-2.25-.79-2.25-.79-.3-.77-.74-.98-.74-.98-.61-.42.05-.41.05-.41.67.05 1.03.69 1.03.69.6 1.02 1.56.73 1.94.56.06-.43.23-.73.42-.9-1.49-.17-3.05-.74-3.05-3.3 0-.73.26-1.33.69-1.8-.07-.17-.3-.85.07-1.77 0 0 .56-.18 1.84.69a6.4 6.4 0 0 1 3.35 0c1.28-.87 1.84-.69 1.84-.69.37.92.14 1.6.07 1.77.43.47.69 1.07.69 1.8 0 2.57-1.57 3.13-3.06 3.3.24.21.45.62.45 1.25v1.85c0 .18.12.39.46.32A6.7 6.7 0 0 0 12 5.4Z" fill="currentColor"/>`,
 
-  // LinkedIn
-  linkedin: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.2"/><circle cx="8" cy="8.2" r="1.35" fill="currentColor"/><rect x="6.8" y="10.7" width="2.4" height="6.8" rx="0.9" fill="currentColor"/><path d="M11.2 10.7h2.2v1c.4-.65 1.15-1.15 2.2-1.15 1.75 0 2.7 1.15 2.7 3.05v3.9h-2.4v-3.45c0-.9-.4-1.45-1.2-1.45-.85 0-1.3.58-1.3 1.5v3.4h-2.2v-6.8Z" fill="currentColor"/>`,
+  // LinkedIn (centrado em x=12)
+  linkedin: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><circle cx="8.45" cy="8.15" r="1.3" fill="currentColor"/><rect x="7.3" y="10.6" width="2.3" height="6.6" rx="0.85" fill="currentColor"/><path d="M11.35 10.6h2.15v.95c.4-.62 1.1-1.1 2.1-1.1 1.7 0 2.65 1.1 2.65 2.95v3.8h-2.3v-3.35c0-.88-.4-1.4-1.15-1.4-.8 0-1.25.55-1.25 1.45v3.3h-2.2v-6.6Z" fill="currentColor"/>`,
 
-  // X
-  x: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.2"/><path d="M7 6.8h2.6l2.9 4 3.4-4h1.7l-4.2 4.9 4.6 6.3h-2.6l-3.2-4.4-3.7 4.4H6.8l4.5-5.3L7 6.8Z" fill="currentColor"/>`,
+  // X (centrado em x=12, y=12)
+  x: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M6.8 6.8h2.55l2.85 3.9 3.35-3.9h1.65l-4.15 4.8 4.55 6.2h-2.55l-3.15-4.3-3.65 4.3H6.6l4.45-5.2-4.25-5.8Z" fill="currentColor"/>`,
 };
 
 export function bulkIcon(name, { size = 18, className = "" } = {}) {
