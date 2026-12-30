@@ -1,0 +1,141 @@
+import { site } from "../site.config.mjs";
+import { escapeAttr, escapeHtml, slugify } from "./markdown.mjs";
+
+const MONTHS_SHORT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MONTHS_FULL = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
+
+function dateParts(iso) {
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? { y: m[1], m: Number(m[2]), d: m[3] } : null;
+}
+
+export function formatDateLong(iso) {
+  const p = dateParts(iso);
+  return p ? `${Number(p.d)} de ${MONTHS_FULL[p.m - 1].toLowerCase()} de ${p.y}` : String(iso || "");
+}
+
+export function formatDateShort(iso) {
+  const p = dateParts(iso);
+  return p ? `${p.d} ${MONTHS_SHORT[p.m - 1]}` : String(iso || "");
+}
+
+export function formatMonthYear(yearMonth) {
+  const [y, m] = String(yearMonth).split("-");
+  return `${MONTHS_FULL[Number(m) - 1] || m} ${y}`;
+}
+
+export const tagRoute = (tag) => `/tags/${slugify(tag)}/`;
+
+export function renderTags(tags = [], extraClass = "") {
+  if (!tags.length) return "";
+  return `<div class="post-tags${extraClass ? " " + extraClass : ""}">${tags
+    .map((t) => `<a class="tag-link" href="${escapeAttr(tagRoute(t))}">#${escapeHtml(slugify(t))}</a>`)
+    .join("")}</div>`;
+}
+
+const ICONS = {
+  search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+};
+
+const LOGO = `<svg class="wordmark__logo" viewBox="0 0 532 279" fill="none" aria-hidden="true" focusable="false"><path d="M437.983 266.635L10.9871 13.7351L267.767 267.605L521.637 10.8256L97.5502 268.575" stroke="currentColor" stroke-width="30" stroke-miterlimit="2.61313" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function isActive(href, path) {
+  if (href === "/") return path === "/" || path.startsWith("/blog/") || path.startsWith("/tags/");
+  return path.startsWith(href);
+}
+
+export function renderLayout({
+  title,
+  description = site.description,
+  path = "/",
+  body = "",
+  ogType = "website",
+  publishedDate = null,
+  markdownPath = null,
+}) {
+  const fullTitle = title ? `${title} · ${site.title}` : site.title;
+  const canonicalUrl = site.url + path;
+  const nav = site.nav
+    .map((i) => `<a href="${escapeAttr(i.href)}"${isActive(i.href, path) ? ' aria-current="page"' : ""}>${escapeHtml(i.label)}</a>`)
+    .join("");
+  const year = new Date().getFullYear();
+
+  return `<!doctype html>
+<html lang="${escapeAttr(site.language)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(fullTitle)}</title>
+<meta name="description" content="${escapeAttr(description)}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="${escapeAttr(canonicalUrl)}">
+<meta property="og:title" content="${escapeAttr(title || site.title)}">
+<meta property="og:description" content="${escapeAttr(description)}">
+<meta property="og:type" content="${escapeAttr(ogType)}">
+<meta property="og:url" content="${escapeAttr(canonicalUrl)}">
+<meta property="og:site_name" content="${escapeAttr(site.title)}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="${escapeAttr(site.url)}/images/willers-logo.png">
+${publishedDate ? `<meta property="article:published_time" content="${escapeAttr(publishedDate)}">\n` : ""}<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="${escapeAttr(site.author.xHandle)}">
+<meta name="twitter:title" content="${escapeAttr(title || site.title)}">
+<meta name="twitter:description" content="${escapeAttr(description)}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/willers-logo.png">
+<link rel="alternate" type="application/rss+xml" title="${escapeAttr(site.title)}" href="/rss.xml">
+${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" href="${escapeAttr(markdownPath)}">\n` : ""}<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<script>(function(){try{var t=localStorage.getItem("color-theme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.style.colorScheme=t}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header">
+  <nav class="shell site-header__inner" aria-label="Navegação principal">
+    <a class="wordmark" href="/">${LOGO}<span>${escapeHtml(site.title)}</span></a>
+    <div class="site-header__links" id="site-links">${nav}</div>
+    <div class="site-header__actions">
+      <form class="header-search" action="https://duckduckgo.com/" method="get" role="search" data-site="${escapeAttr(site.host)}">
+        ${ICONS.search}
+        <input type="search" name="q" spellcheck="false" autocomplete="off" aria-label="Buscar no site (DuckDuckGo)" placeholder="Buscar no site (DuckDuckGo)…">
+        <input type="hidden" name="sites" value="${escapeAttr(site.host)}">
+        <kbd>/</kbd>
+      </form>
+      <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema">
+        <span class="theme-icon theme-icon--light">${ICONS.moon}</span><span class="theme-icon theme-icon--dark">${ICONS.sun}</span>
+      </button>
+      <button type="button" class="icon-button menu-button" data-menu-toggle aria-controls="site-links" aria-expanded="false" aria-label="Menu">${ICONS.menu}</button>
+    </div>
+  </nav>
+</header>
+<main id="conteudo" class="page">
+${body}
+</main>
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <div>
+      <a class="site-footer__brand" href="/">${escapeHtml(site.title)}</a>
+      <p>&copy; ${year > site.since ? `${site.since}&ndash;${year}` : year} ${escapeHtml(site.author.name)}.</p>
+    </div>
+    <nav class="site-footer__links" aria-label="Navegação do rodapé">
+      <a href="/arquivo/">Arquivo completo</a>
+      <a href="/tags/">Tags</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="${escapeAttr(site.author.github)}">GitHub</a>
+      <a href="${escapeAttr(site.author.linkedin)}">LinkedIn</a>
+      <a href="${escapeAttr(site.author.x)}">X</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
+`;
+}

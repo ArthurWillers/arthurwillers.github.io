@@ -1,0 +1,16 @@
+{
+  "name": "arthurwillers.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site pessoal e blog estático de Arthur Willers.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "preview": "BUILD_DRAFTS=1 node scripts/build.mjs && node scripts/dev.mjs"
+  }
+}

@@ -1,0 +1,354 @@
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { site } from "../site.config.mjs";
+import { escapeAttr, escapeHtml, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
+import {
+  formatDateLong,
+  formatDateShort,
+  formatMonthYear,
+  renderLayout,
+  renderTags,
+  tagRoute,
+} from "./templates.mjs";
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pagesDir = path.join(rootDir, "content", "pages");
+const postsDir = path.join(rootDir, "content", "posts");
+const assetsDir = path.join(rootDir, "assets");
+const staticDir = path.join(rootDir, "static");
+const distDir = path.join(rootDir, "dist");
+const includeDrafts = process.env.BUILD_DRAFTS === "1";
+
+async function listMarkdown(dir) {
+  try {
+    return (await readdir(dir)).filter((f) => f.endsWith(".md")).sort();
+  } catch {
+    return [];
+  }
+}
+
+export function postRoute(post) {
+  const m = String(post.date || "").match(/^(\d{4})-(\d{2})-\d{2}$/);
+  if (!m) return null;
+  return `/blog/${m[1]}/${m[2]}/${post.slug}/`;
+}
+
+export async function readPages() {
+  const pages = [];
+  for (const file of await listMarkdown(pagesDir)) {
+    const fullPath = path.join(pagesDir, file);
+    const raw = await readFile(fullPath, "utf8");
+    const { data, body } = parseFrontmatter(raw, fullPath);
+    const slug = data.slug || file.replace(/\.md$/, "");
+    pages.push({
+      ...data,
+      slug,
+      route: slug === "inicio" ? "/" : `/${slug}/`,
+      body,
+      sourcePath: path.relative(rootDir, fullPath),
+    });
+  }
+  return pages;
+}
+
+export async function readPosts() {
+  const posts = [];
+  for (const file of await listMarkdown(postsDir)) {
+    const fullPath = path.join(postsDir, file);
+    const raw = await readFile(fullPath, "utf8");
+    const { data, body } = parseFrontmatter(raw, fullPath);
+    const slug = data.slug || slugify(file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, ""));
+    const post = { ...data, slug, body, sourcePath: path.relative(rootDir, fullPath) };
+    post.route = postRoute(post);
+    posts.push(post);
+  }
+  return posts.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+}
+
+async function writeRoute(route, html) {
+  const clean = route.replace(/^\/+|\/+$/g, "");
+  const dir = clean ? path.join(distDir, clean) : distDir;
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "index.html"), html, "utf8");
+}
+
+async function writeMarkdownCopy(route, title, meta, body) {
+  const clean = route.replace(/^\/+|\/+$/g, "");
+  const dir = clean ? path.join(distDir, clean) : distDir;
+  await mkdir(dir, { recursive: true });
+  const header = [`# ${title}`, "", ...meta.filter(Boolean).map((l) => `> ${l}`), ""].join("\n");
+  await writeFile(path.join(dir, "index.md"), `${header}\n${body.trim()}\n`, "utf8");
+  return `${route}index.md`;
+}
+
+// ---------- Blocos de listagem (estilo arquivo por mês) ----------
+
+function renderRow(post) {
+  return `<li class="index-row">
+  <time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateShort(post.date))}</time>
+  <div class="index-row__body">
+    <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a></h3>
+    ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
+  </div>
+  ${renderTags(post.tags)}
+</li>`;
+}
+
+function renderMonthGroups(posts) {
+  const byMonth = new Map();
+  for (const post of posts) {
+    const key = String(post.date).slice(0, 7);
+    if (!byMonth.has(key)) byMonth.set(key, []);
+    byMonth.get(key).push(post);
+  }
+  return [...byMonth.entries()]
+    .map(([key, items]) => `<section class="index-month" id="m-${key}">
+  <div class="index-month__header"><h2>${escapeHtml(formatMonthYear(key))}</h2><span>${items.length} ${items.length === 1 ? "artigo" : "artigos"}</span></div>
+  <ul class="index-group">${items.map(renderRow).join("")}</ul>
+</section>`)
+    .join("\n");
+}
+
+const emptyBox = (msg) => `<div class="empty-box">${escapeHtml(msg)}</div>`;
+
+// ---------- Páginas ----------
+
+function homeBody(page, posts) {
+  const recent = posts.slice(0, 20);
+  return `<div class="shell listing">
+  <section class="intro">${renderMarkdown(page.body)}</section>
+  <div class="section-header"><h2>Artigos recentes</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
+  ${recent.length ? renderMonthGroups(recent) : emptyBox("Nenhum artigo publicado ainda.")}
+  <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo →</a></div>
+</div>`;
+}
+
+function archiveBody(posts) {
+  return `<div class="shell listing">
+  <header class="listing-header"><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo publicado" : "artigos publicados"}, do mais recente para o mais antigo.</p></header>
+  ${posts.length ? renderMonthGroups(posts) : emptyBox("Nenhum artigo publicado ainda.")}
+</div>`;
+}
+
+function tagsIndexBody(tagMap) {
+  const items = [...tagMap.entries()].sort((a, b) => b[1].posts.length - a[1].posts.length || a[0].localeCompare(b[0]));
+  return `<div class="shell listing">
+  <header class="listing-header"><h1>Tags</h1><p>${items.length} ${items.length === 1 ? "tag" : "tags"}.</p></header>
+  ${items.length
+    ? `<div class="taxonomy-grid">${items.map(([slug, t]) => `<a class="taxonomy-item" href="${escapeAttr(tagRoute(slug))}">#${escapeHtml(slug)}<small>${t.posts.length}</small></a>`).join("")}</div>`
+    : emptyBox("Nenhuma tag ainda.")}
+</div>`;
+}
+
+function tagBody(slug, posts) {
+  return `<div class="shell listing">
+  <header class="listing-header"><h1>#${escapeHtml(slug)}</h1><p>${posts.length} ${posts.length === 1 ? "artigo" : "artigos"} · <a href="/tags/">todas as tags</a></p></header>
+  ${renderMonthGroups(posts)}
+</div>`;
+}
+
+function staticPageBody(page) {
+  const updated = page.updated
+    ? `<div class="article-meta"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(page.updated))}</span></div>`
+    : "";
+  return `<div class="article-page">
+  <article class="article">
+    <header class="article-header">
+      <h1>${escapeHtml(page.title)}</h1>
+      ${updated}
+    </header>
+    <div class="content">${renderMarkdown(page.body)}</div>
+  </article>
+</div>`;
+}
+
+function postBody(post, newer, older) {
+  const nav = newer || older
+    ? `<nav class="next-post" aria-label="Navegação cronológica">
+  ${older ? `<a href="${escapeAttr(older.route)}"><small>← Anterior</small><span>${escapeHtml(older.title)}</span></a>` : ""}
+  ${newer ? `<a class="next-post__next" href="${escapeAttr(newer.route)}"><small>Próximo →</small><span>${escapeHtml(newer.title)}</span></a>` : ""}
+</nav>`
+    : "";
+  return `<div class="article-page">
+  <article class="article">
+    <header class="article-header">
+      <h1>${escapeHtml(post.title)}</h1>
+      ${renderTags(post.tags)}
+      <div class="article-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time>${post.draft ? "<span>· rascunho</span>" : ""}</div>
+    </header>
+    <div class="content">${renderMarkdown(post.body)}</div>
+    <div class="article-after">${nav}</div>
+  </article>
+</div>`;
+}
+
+// ---------- Feeds e arquivos para máquinas ----------
+
+const xml = (v) =>
+  String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+const rfc822 = (iso) => new Date(`${iso}T12:00:00Z`).toUTCString();
+
+function renderRss(posts) {
+  const items = posts
+    .map((p) => `    <item>
+      <title>${xml(p.title)}</title>
+      <link>${xml(site.url + p.route)}</link>
+      <guid isPermaLink="true">${xml(site.url + p.route)}</guid>
+      <pubDate>${xml(rfc822(p.date))}</pubDate>
+      <description>${xml(p.description)}</description>
+${p.tags.map((t) => `      <category>${xml(t)}</category>\n`).join("")}    </item>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${xml(site.title)}</title>
+    <link>${xml(site.url)}/</link>
+    <description>${xml(site.description)}</description>
+    <language>${xml(site.language)}</language>
+${posts.length ? `    <lastBuildDate>${xml(rfc822(posts[0].date))}</lastBuildDate>\n` : ""}    <atom:link href="${xml(site.url)}/rss.xml" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>
+`;
+}
+
+function renderSitemap(entries) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.map((e) => `  <url><loc>${xml(site.url + e.route)}</loc>${e.lastmod ? `<lastmod>${xml(e.lastmod)}</lastmod>` : ""}</url>`).join("\n")}
+</urlset>
+`;
+}
+
+function renderLlms(pages, posts) {
+  const ordered = ["inicio", "sobre", "projetos", "agora"]
+    .map((s) => pages.find((p) => p.slug === s))
+    .filter(Boolean)
+    .concat(pages.filter((p) => !["inicio", "sobre", "projetos", "agora"].includes(p.slug)));
+  return [
+    `# ${site.title}`,
+    "",
+    `> ${site.description}`,
+    "",
+    "Site estático em português (pt-BR). Toda página HTML tem uma versão em Markdown puro no mesmo caminho, terminando em `index.md`.",
+    "",
+    "## Páginas",
+    "",
+    ...ordered.map((p) => `- [${p.slug === "inicio" ? "Início" : p.title}](${site.url}${p.route}index.md): ${p.description}`),
+    `- [Arquivo](${site.url}/arquivo/): todos os artigos agrupados por mês.`,
+    `- [Tags](${site.url}/tags/): artigos por assunto.`,
+    "",
+    "## Artigos",
+    "",
+    ...(posts.length
+      ? posts.map((p) => `- [${p.title}](${site.url}${p.route}index.md) (${p.date}): ${p.description}`)
+      : ["- Nenhum artigo publicado ainda."]),
+    "",
+    "## Outros",
+    "",
+    `- [Conteúdo completo em um arquivo](${site.url}/llms-full.txt)`,
+    `- [RSS](${site.url}/rss.xml)`,
+    `- [Sitemap](${site.url}/sitemap.xml)`,
+    "",
+  ].join("\n");
+}
+
+function renderLlmsFull(pages, posts) {
+  const parts = [`# ${site.title}`, "", `> ${site.description}`, ""];
+  for (const p of pages) {
+    parts.push("---", "", `## ${p.slug === "inicio" ? "Início" : p.title}`, "", `URL: ${site.url}${p.route}`, "", p.body.trim(), "");
+  }
+  for (const p of posts) {
+    parts.push("---", "", `## ${p.title}`, "", `URL: ${site.url}${p.route}`, `Data: ${p.date}`, p.tags.length ? `Tags: ${p.tags.join(", ")}` : "", "", p.body.trim(), "");
+  }
+  return parts.join("\n");
+}
+
+const robotsTxt = () => `User-agent: *
+Allow: /
+
+Sitemap: ${site.url}/sitemap.xml
+`;
+
+// ---------- Build ----------
+
+async function build() {
+  await rm(distDir, { recursive: true, force: true });
+  await mkdir(distDir, { recursive: true });
+  await cp(staticDir, distDir, { recursive: true }).catch(() => {});
+  await cp(assetsDir, path.join(distDir, "assets"), { recursive: true });
+
+  const pages = await readPages();
+  const allPosts = await readPosts();
+  const posts = allPosts.filter((p) => p.route && (includeDrafts || !p.draft));
+  const published = posts.filter((p) => !p.draft);
+  const sitemap = [];
+
+  for (const page of pages) {
+    const md = await writeMarkdownCopy(page.route, page.slug === "inicio" ? site.title : page.title, [page.description, page.updated && `Atualizado em ${page.updated}`], page.body);
+    const isHome = page.slug === "inicio";
+    await writeRoute(page.route, renderLayout({
+      title: isHome ? "" : page.title,
+      description: page.description,
+      path: page.route,
+      body: isHome ? homeBody(page, posts) : staticPageBody(page),
+      markdownPath: md,
+    }));
+    sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
+  }
+
+  await writeRoute("/arquivo/", renderLayout({ title: "Arquivo", description: "Todos os artigos, agrupados por mês.", path: "/arquivo/", body: archiveBody(posts) }));
+  sitemap.push({ route: "/arquivo/", lastmod: published[0]?.date || null });
+
+  for (let i = 0; i < posts.length; i++) {
+    const post = posts[i];
+    const md = await writeMarkdownCopy(post.route, post.title, [post.description, `Publicado em ${post.date}`, post.tags.length && `Tags: ${post.tags.join(", ")}`], post.body);
+    await writeRoute(post.route, renderLayout({
+      title: post.title,
+      description: post.description,
+      path: post.route,
+      body: postBody(post, posts[i - 1], posts[i + 1]),
+      ogType: "article",
+      publishedDate: post.date,
+      markdownPath: md,
+    }));
+    if (!post.draft) sitemap.push({ route: post.route, lastmod: post.date });
+  }
+
+  const tagMap = new Map();
+  for (const post of posts) {
+    for (const tag of post.tags) {
+      const slug = slugify(tag);
+      if (!tagMap.has(slug)) tagMap.set(slug, { posts: [] });
+      tagMap.get(slug).posts.push(post);
+    }
+  }
+  await writeRoute("/tags/", renderLayout({ title: "Tags", description: "Artigos agrupados por assunto.", path: "/tags/", body: tagsIndexBody(tagMap) }));
+  for (const [slug, t] of tagMap) {
+    await writeRoute(tagRoute(slug), renderLayout({ title: `#${slug}`, description: `Artigos com a tag #${slug}.`, path: tagRoute(slug), body: tagBody(slug, t.posts) }));
+  }
+
+  await writeFile(path.join(distDir, "404.html"), renderLayout({
+    title: "Página não encontrada",
+    description: "Essa página não existe.",
+    path: "/404.html",
+    body: `<div class="article-page"><article class="article"><header class="article-header"><h1>404</h1></header><div class="content"><p>Essa página não existe.</p><p><a href="/">Voltar pra home →</a></p></div></article></div>`,
+  }), "utf8");
+
+  await writeFile(path.join(distDir, "rss.xml"), renderRss(published), "utf8");
+  await writeFile(path.join(distDir, "sitemap.xml"), renderSitemap(sitemap), "utf8");
+  await writeFile(path.join(distDir, "robots.txt"), robotsTxt(), "utf8");
+  await writeFile(path.join(distDir, "llms.txt"), renderLlms(pages, published), "utf8");
+  await writeFile(path.join(distDir, "llms-full.txt"), renderLlmsFull(pages, published), "utf8");
+
+  console.log(`Build concluído: ${pages.length} página(s), ${published.length} artigo(s) publicado(s), ${allPosts.length - published.length} rascunho(s)${includeDrafts ? " (incluídos no preview)" : " ignorado(s)"}.`);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  build().catch((err) => {
+    console.error(err.message || err);
+    process.exit(1);
+  });
+}
