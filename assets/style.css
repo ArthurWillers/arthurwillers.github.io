@@ -960,7 +960,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
 .next-post a:focus-visible .next-post__icon,
 .next-post a:hover > span,
 .next-post a:focus-visible > span { color: var(--secondary); }
-.next-post__next { align-items: flex-end; text-align: right; grid-column: 2; }
+.next-post a.next-post__next { align-items: flex-end; text-align: right; grid-column: 2; }
 
 .related-posts { margin-top: 2rem; }
 .related-posts__title {
@@ -1134,7 +1134,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
 
 @media (max-width: 22rem) {
   .next-post { grid-template-columns: 1fr; }
-  .next-post__next { grid-column: 1; align-items: flex-start; text-align: left; }
+  .next-post a.next-post__next { grid-column: 1; align-items: flex-start; text-align: left; }
 }
 
 /* ---------- Animações de hover nos ícones ---------- */
