@@ -170,7 +170,6 @@ function homeBody(page, posts) {
     : "";
   return `<div class="shell listing">
   <section class="intro">
-    <p class="eyebrow">Notas &amp; Projetos</p>
     <h1>${escapeHtml(site.title)}</h1>
     <div class="intro__copy">${renderMarkdown(page.body)}</div>
   </section>
@@ -192,7 +191,6 @@ function projectsIndexBody(page, projects, mdPath) {
   const intro = page.body.split(/\r?\n\r?\n/)[0] || "";
   return `<div class="shell listing">
   <header class="listing-header">
-    <p class="eyebrow">Portfólio</p>
     <h1>${escapeHtml(page.title)}</h1>
     <div class="listing-intro">${renderMarkdown(intro)}</div>
     ${renderCopyMarkdownAction(mdPath)}
@@ -207,7 +205,7 @@ function archiveBody(posts) {
     <span class="archive-filter__status" data-archive-status aria-live="polite"></span>
   </div>`;
   return `<div class="shell listing">
-  <header class="listing-header"><p class="eyebrow">Índice</p><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo publicado" : "artigos publicados"}, do mais recente para o mais antigo.</p></header>
+  <header class="listing-header"><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}, do mais recente para o mais antigo.</p></header>
   ${posts.length ? `${filter}<div data-archive-list>${renderMonthGroups(posts)}</div><div class="empty-box" data-archive-empty hidden>Nenhum artigo corresponde ao filtro.</div>` : emptyBox("Nenhum artigo publicado ainda.")}
 </div>`;
 }
@@ -660,7 +658,7 @@ async function build() {
     const ogImage = await writeOgImage(page.slug, {
       title: isHome ? site.title : page.title,
       subtitle: page.description,
-      kind: isHome ? "Notas & Projetos" : "Página",
+      kind: isHome ? "Blog" : "Página",
     });
     await writeRoute(page.route, renderLayout({
       title: isHome ? "" : page.title,
