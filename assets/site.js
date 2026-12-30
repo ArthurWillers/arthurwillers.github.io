@@ -198,4 +198,50 @@
       });
     }
   }
+
+  // Botão Topo inline no TOC lateral + destaque de seção ativa
+  var inlineTop = document.querySelector("[data-back-to-top-inline]");
+  if (inlineTop) {
+    inlineTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+  var tocLinks = document.querySelectorAll("[data-toc-link]");
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var byId = {};
+    for (var t = 0; t < tocLinks.length; t++) byId[tocLinks[t].getAttribute("data-toc-link")] = tocLinks[t];
+    var setActive = function (id) {
+      for (var k = 0; k < tocLinks.length; k++) tocLinks[k].classList.toggle("is-active", tocLinks[k].getAttribute("data-toc-link") === id);
+    };
+    var io = new IntersectionObserver(function (entries) {
+      for (var e = 0; e < entries.length; e++) {
+        if (entries[e].isIntersecting) { setActive(entries[e].target.id); break; }
+      }
+    }, { rootMargin: "-15% 0px -70% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var h = document.getElementById(id);
+      if (h) io.observe(h);
+    });
+  }
+
+  // Toggle Lista | Grade na home
+  var postsSection = document.querySelector("[data-posts-view]");
+  var viewBtns = document.querySelectorAll("[data-view-btn]");
+  if (postsSection && viewBtns.length) {
+    var applyView = function (v) {
+      var mode = v === "grid" ? "grid" : "list";
+      postsSection.setAttribute("data-posts-view", mode);
+      for (var b = 0; b < viewBtns.length; b++) {
+        viewBtns[b].setAttribute("aria-pressed", viewBtns[b].getAttribute("data-view-btn") === mode ? "true" : "false");
+      }
+    };
+    try { applyView(localStorage.getItem("posts-view") || "list"); } catch (e) {}
+    for (var b = 0; b < viewBtns.length; b++) {
+      viewBtns[b].addEventListener("click", function () {
+        var mode = this.getAttribute("data-view-btn");
+        applyView(mode);
+        try { localStorage.setItem("posts-view", mode); } catch (e) {}
+      });
+    }
+  }
 })();

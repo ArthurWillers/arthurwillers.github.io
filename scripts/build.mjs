@@ -112,8 +112,8 @@ function renderRow(post) {
   <div class="index-row__body">
     <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a></h3>
     ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
-    ${renderTags(post.tags)}
   </div>
+  ${renderTags(post.tags, "index-row__tags")}
   <span class="index-row__arrow" aria-hidden="true">→</span>
 </li>`;
 }
@@ -137,17 +137,72 @@ const emptyBox = (msg) => `<div class="empty-box">${escapeHtml(msg)}</div>`;
 
 // ---------- Páginas ----------
 
-function homeBody(page, posts) {
+const PROJECT_ORDER = ["james", "confeita", "aurelius", "jamesherdr", "sge"];
+
+function sortProjects(projects) {
+  return [...projects].sort((a, b) => {
+    const ia = PROJECT_ORDER.indexOf(a.slug);
+    const ib = PROJECT_ORDER.indexOf(b.slug);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+}
+
+function renderProjectsGrid(projects, compact = false) {
+  const list = sortProjects(projects);
+  return `<ul class="projects-grid${compact ? " projects-grid--compact" : ""}">${list
+    .map((p) => `<li class="project-card">
+  <h3><a href="${escapeAttr(p.route)}">${escapeHtml(p.title)}</a></h3>
+  <p>${escapeHtml(p.description)}</p>
+  <a class="project-card__more" href="${escapeAttr(p.route)}">Detalhes <span aria-hidden="true">→</span></a>
+</li>`)
+    .join("")}</ul>`;
+}
+
+function homeBody(page, posts, projects = []) {
   const recent = posts.slice(0, 10);
+  const toggle = recent.length
+    ? `<div class="view-toggle" role="group" aria-label="Modo de visualização">
+  <button type="button" data-view-btn="list" aria-pressed="true">Lista</button>
+  <button type="button" data-view-btn="grid" aria-pressed="false">Grade</button>
+</div>`
+    : "";
   return `<div class="shell listing">
   <section class="intro">
     <p class="eyebrow">Notas &amp; Projetos</p>
     <h1>${escapeHtml(site.title)}</h1>
     <div class="intro__copy">${renderMarkdown(page.body)}</div>
   </section>
-  <div class="section-header"><h2>Artigos recentes</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
-  ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Nenhum artigo publicado ainda.")}
-  <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
+  <section class="home-posts" data-posts-view="list">
+    <div class="section-header">
+      <h2>Artigos recentes</h2>
+      <div class="section-header__right">
+        <span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span>
+        ${toggle}
+      </div>
+    </div>
+    ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Nenhum artigo publicado ainda.")}
+    <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
+  </section>
+  ${projects.length ? `<section class="home-projects" aria-labelledby="home-projetos">
+    <div class="section-header">
+      <h2 id="home-projetos">Projetos</h2>
+      <a class="section-header__link" href="/projetos/">Ver todos <span class="archive-arrow" aria-hidden="true">→</span></a>
+    </div>
+    ${renderProjectsGrid(projects, true)}
+  </section>` : ""}
+</div>`;
+}
+
+function projectsIndexBody(page, projects, mdPath) {
+  const intro = page.body.split(/\r?\n\r?\n/)[0] || "";
+  return `<div class="shell listing">
+  <header class="listing-header">
+    <p class="eyebrow">Portfólio</p>
+    <h1>${escapeHtml(page.title)}</h1>
+    <div class="listing-intro">${renderMarkdown(intro)}</div>
+    ${renderCopyMarkdownAction(mdPath)}
+  </header>
+  ${renderProjectsGrid(projects, false)}
 </div>`;
 }
 
@@ -264,10 +319,51 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
   const renderedHtml = renderMarkdown(post.body);
   const headings = extractHeadings(renderedHtml);
   const isLong = words >= 400 && headings.length >= 3;
+  const articleUrl = `${site.url}${post.route}`;
+  const mdUrl = `${articleUrl}index.md`;
+  const prompt = [
+    `Leia o artigo completo em ${articleUrl} (versão em Markdown puro disponível em ${mdUrl}).`,
+    "",
+    "Depois de ler o conteúdo real do artigo, faça o seguinte:",
+    "1) Resuma os pontos principais e a conclusão.",
+    "2) Diga que detalhes técnicos ou exemplos o leitor perde se não ler o texto inteiro.",
+    "3) Sugira uma boa pergunta de continuação que eu possa fazer aqui sobre o assunto.",
+  ].join("\n");
+  const q = encodeURIComponent(prompt);
+  const aiRailLinks = [
+    { name: "Resumir no Gemini", href: `https://gemini.google.com/app?q=${q}` },
+    { name: "Resumir no Claude", href: `https://claude.ai/new?q=${q}` },
+    { name: "Resumir no ChatGPT", href: `https://chatgpt.com/?q=${q}` },
+  ]
+    .map((p) => `<a class="ext-link rail-link" href="${escapeAttr(p.href)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(p.name)}${TLDR_EXT_ICON}</span></a>`)
+    .join("");
+
+  const leftRailHtml = isLong
+    ? `<aside class="post-rail-left" aria-label="Metadados e ações rápidas">
+  <div class="rail-block">
+    <p class="rail-title">Publicado</p>
+    <p class="rail-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time></p>
+    <p class="rail-meta">${minutes} min de leitura</p>
+  </div>
+  <div class="rail-block">
+    <p class="rail-title">Ações</p>
+    ${mdPath ? `<button type="button" class="copy-btn rail-copy" data-copy-md="${escapeAttr(mdPath)}" aria-label="Copiar página em Markdown">${MD_COPY_ICON}${MD_CHECK_ICON}<span class="copy-btn__label">Copiar Markdown</span></button><a class="rail-link" href="${escapeAttr(mdPath)}">Ver .md</a>` : ""}
+  </div>
+  <div class="rail-block">
+    <p class="rail-title">TL;DR</p>
+    ${aiRailLinks}
+  </div>
+</aside>`
+    : "";
+
   const tocHtml = isLong
-    ? `<aside class="post-toc" aria-label="Sumário"><p class="post-toc__title">Neste artigo</p><ol>${headings
-        .map((h) => `<li class="post-toc__l${h.level}"><a href="#${escapeAttr(h.id)}">${escapeHtml(h.text)}</a></li>`)
-        .join("")}</ol></aside>`
+    ? `<aside class="post-toc" aria-label="Sumário">
+  <p class="post-toc__title">Neste artigo</p>
+  <ol>${headings
+    .map((h) => `<li class="post-toc__l${h.level}"><a href="#${escapeAttr(h.id)}" data-toc-link="${escapeAttr(h.id)}">${escapeHtml(h.text)}</a></li>`)
+    .join("")}</ol>
+  <button type="button" class="post-toc__top" data-back-to-top-inline aria-label="Voltar ao topo">Topo ↑</button>
+</aside>`
     : "";
   const longUi = isLong
     ? `<div class="read-progress" data-read-progress aria-hidden="true"></div><button type="button" class="back-to-top" data-back-to-top hidden aria-label="Voltar ao topo">Topo ↑</button>`
@@ -288,6 +384,7 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
 </nav>`
     : "";
   return `${longUi}<div class="article-page${isLong ? " article-page--long" : ""}">
+  ${leftRailHtml}
   <article class="article">
     <header class="article-header">
       <h1>${escapeHtml(post.title)}</h1>
@@ -466,11 +563,16 @@ async function build() {
   for (const page of pages) {
     const md = await writeMarkdownCopy(page.route, page.slug === "inicio" ? site.title : page.title, [page.description, page.updated && `Atualizado em ${page.updated}`], page.body);
     const isHome = page.slug === "inicio";
+    const isProjectsIndex = page.slug === "projetos" && projects.length > 0;
     await writeRoute(page.route, renderLayout({
       title: isHome ? "" : page.title,
       description: page.description,
       path: page.route,
-      body: isHome ? homeBody(page, posts) : staticPageBody(page, "", md),
+      body: isHome
+        ? homeBody(page, posts, projects)
+        : isProjectsIndex
+          ? projectsIndexBody(page, projects, md)
+          : staticPageBody(page, "", md),
       markdownPath: md,
     }));
     sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
