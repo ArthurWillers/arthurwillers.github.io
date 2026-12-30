@@ -915,18 +915,52 @@ html.dark .theme-icon--dark { display: inline-flex; }
 
 .article-after { margin-top: 3.5rem; }
 .next-post {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
-  border-block: 1px solid var(--border); padding: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  border-block: 1px solid var(--border);
+  padding: 1.1rem 0;
   font-family: var(--sans);
 }
-.next-post a { display: block; color: var(--primary); text-decoration: none; }
-.next-post small { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--brass); font: 0.65rem/1.4 var(--mono); text-transform: uppercase; }
-.next-post__icon { width: 0.95rem; height: 0.95rem; color: var(--primary); flex-shrink: 0; transition: color 160ms ease; }
+.next-post a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+.next-post small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ink-muted);
+  font: 600 0.68rem/1.2 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.next-post__icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: color 160ms ease;
+}
+.next-post a > span {
+  font: 500 1.05rem/1.3 var(--serif);
+  overflow-wrap: break-word;
+  transition: color 160ms ease;
+}
+.next-post a:hover small,
+.next-post a:focus-visible small,
 .next-post a:hover .next-post__icon,
-.next-post a:focus-visible .next-post__icon { color: var(--secondary); }
-.next-post span { font: 500 1.05rem/1.3 var(--serif); }
-.next-post a:hover span { color: var(--secondary); }
-.next-post__next { text-align: right; grid-column: 2; }
+.next-post a:focus-visible .next-post__icon,
+.next-post a:hover > span,
+.next-post a:focus-visible > span { color: var(--secondary); }
+.next-post__next { align-items: flex-end; text-align: right; grid-column: 2; }
 
 .related-posts { margin-top: 2rem; }
 .related-posts__title {
@@ -1096,8 +1130,11 @@ html.dark .theme-icon--dark { display: inline-flex; }
   .index-row > .post-tags { margin-top: 0.55rem; }
   .index-row__arrow { display: none; }
   .archive-link { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 22rem) {
   .next-post { grid-template-columns: 1fr; }
-  .next-post__next { grid-column: 1; }
+  .next-post__next { grid-column: 1; align-items: flex-start; text-align: left; }
 }
 
 /* ---------- Animações de hover nos ícones ---------- */
