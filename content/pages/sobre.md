@@ -8,11 +8,11 @@ Moro em Três Passos, RS, e curso Bacharelado em Ciência da Computação no Ins
 
 ## No dia a dia
 
-- **Laravel, PHP e Livewire** (meu foco principal)
-- **HTML, CSS e JavaScript puro** quando a interface pede algo leve
-- **Linux e terminal** para desenvolvimento e auto-hospedagem
+- Laravel, PHP e Livewire, que são meu foco principal.
+- HTML, CSS e JavaScript puro quando a tela pede algo leve.
+- Linux e terminal para programar e manter serviços auto-hospedados.
 
-Os projetos que mantenho — [James](/projetos/james/), [Confeita](/projetos/confeita/), [Aurelius](/projetos/aurelius/), [JamesHerdr](/projetos/jamesherdr/) e o histórico no [SGE](/projetos/sge/) — estão descritos com o estado real de cada um na página de [Projetos](/projetos/).
+Mantenho o [James](/projetos/james/), o [Confeita](/projetos/confeita/), o [Aurelius](/projetos/aurelius/) e o [JamesHerdr](/projetos/jamesherdr/), além do histórico no [SGE](/projetos/sge/). O estado real de cada um está na página de [Projetos](/projetos/).
 
 ## Contato
 
