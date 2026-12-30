@@ -26,11 +26,17 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Instalar rsvg-convert (OG PNG)
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
+
       - name: Validar conteúdo (check)
         run: npm run check
 
       - name: Gerar site estático (build)
         run: npm run build
+
+      - name: Validar OG PNGs gerados
+        run: node scripts/check.mjs --verify-dist
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

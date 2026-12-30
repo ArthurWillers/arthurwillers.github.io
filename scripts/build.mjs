@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -494,40 +495,51 @@ function wrapLines(text, maxChars = 28, maxLines = 3) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let current = "";
-  for (const w of words) {
+  let overflow = false;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
     if (!current) current = w;
     else if ((current + " " + w).length <= maxChars) current += " " + w;
-    else {
+    else if (lines.length < maxLines - 1) {
       lines.push(current);
       current = w;
-      if (lines.length === maxLines - 1) break;
+    } else {
+      overflow = true;
+      break;
     }
   }
-  if (current && lines.length < maxLines) lines.push(current);
+  if (current) {
+    lines.push(overflow ? `${current.replace(/[.,;:!?-]+$/, "")}…` : current);
+  }
   return lines;
 }
 
 function renderOgSvg({ title, subtitle = "", kind = "" }) {
-  const lines = wrapLines(title, 26, 3);
+  const lines = wrapLines(title, 28, 3);
+  const titleSize = lines.length >= 3 ? 54 : 62;
+  const lineGap = lines.length >= 3 ? 66 : 74;
+  const titleStartY = 262;
   const titleSvg = lines
-    .map((line, idx) => `<text x="96" y="${265 + idx * 78}" fill="#1f1d1a" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="600">${xml(line)}</text>`)
+    .map((line, idx) => `<text x="96" y="${titleStartY + idx * lineGap}" fill="#181715" font-family="Liberation Serif, Georgia, serif" font-size="${titleSize}" font-weight="600">${xml(line)}</text>`)
     .join("\n  ");
-  const sub = wrapLines(subtitle, 62, 2);
-  const subBase = 265 + lines.length * 78 + 18;
+  const sub = wrapLines(subtitle, 60, 2);
+  const subBase = titleStartY + lines.length * lineGap + 14;
   const subSvg = sub
-    .map((line, idx) => `<text x="96" y="${subBase + idx * 36}" fill="#5a544c" font-family="system-ui, -apple-system, sans-serif" font-size="25">${xml(line)}</text>`)
+    .map((line, idx) => `<text x="96" y="${subBase + idx * 34}" fill="#5e5950" font-family="Liberation Sans, sans-serif" font-size="23">${xml(line)}</text>`)
     .join("\n  ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f6f3ec"/>
-  <rect x="44" y="44" width="1112" height="542" rx="12" fill="#fbf9f4" stroke="#ddd6c9" stroke-width="2"/>
-  <g transform="translate(96, 98) scale(0.11)">
-    <path d="M437.983 266.635L10.9871 13.7351L267.767 267.605L521.637 10.8256L97.5502 268.575" fill="none" stroke="#1f1d1a" stroke-width="32" stroke-miterlimit="2.61313" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="1200" height="630" fill="#faf8f3"/>
+  <line x1="96" y1="148" x2="1104" y2="148" stroke="#e4dfd4" stroke-width="2"/>
+  <line x1="96" y1="518" x2="1104" y2="518" stroke="#e4dfd4" stroke-width="2"/>
+  <g transform="translate(96, 84) scale(0.095)">
+    <path d="M437.983 266.635L10.9871 13.7351L267.767 267.605L521.637 10.8256L97.5502 268.575" fill="none" stroke="#181715" stroke-width="34" stroke-miterlimit="2.61313" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="172" y="122" fill="#1f1d1a" font-family="Georgia, serif" font-size="28" font-weight="600">${xml(site.title)}</text>
-  ${kind ? `<rect x="96" y="176" width="28" height="3" fill="#9c3d1e"/><text x="134" y="184" fill="#9c3d1e" font-family="ui-monospace, monospace" font-size="18" font-weight="600" letter-spacing="2">${xml(kind.toUpperCase())}</text>` : ""}
+  <text x="166" y="108" fill="#181715" font-family="Liberation Serif, Georgia, serif" font-size="28" font-weight="600">${xml(site.title)}</text>
+  ${kind ? `<rect x="96" y="184" width="28" height="3" fill="#b8441e"/><text x="136" y="191" fill="#5e5950" font-family="Liberation Mono, monospace" font-size="16" font-weight="600" letter-spacing="2">${xml(kind.toUpperCase())}</text>` : ""}
   ${titleSvg}
   ${subSvg}
-  <text x="96" y="546" fill="#8a7347" font-family="ui-monospace, monospace" font-size="20">${xml(site.host)}</text>
+  <text x="96" y="560" fill="#5e5950" font-family="Liberation Mono, monospace" font-size="18">${xml(site.host)}</text>
+  <text x="1104" y="560" text-anchor="end" fill="#b8441e" font-family="Liberation Mono, monospace" font-size="18">${xml(site.author.xHandle)}</text>
 </svg>
 `;
 }
@@ -535,8 +547,12 @@ function renderOgSvg({ title, subtitle = "", kind = "" }) {
 async function writeOgImage(name, data) {
   const dir = path.join(distDir, "og");
   await mkdir(dir, { recursive: true });
-  const file = `${slugify(name)}.svg`;
-  await writeFile(path.join(dir, file), renderOgSvg(data), "utf8");
+  const file = `${slugify(name)}.png`;
+  const outPath = path.join(dir, file);
+  const svg = renderOgSvg(data);
+  execFileSync("rsvg-convert", ["-w", "1200", "-h", "630", "-f", "png", "-o", outPath], {
+    input: svg,
+  });
   return `/og/${file}`;
 }
 
@@ -565,6 +581,11 @@ async function build() {
     const md = await writeMarkdownCopy(page.route, page.slug === "inicio" ? site.title : page.title, [page.description, page.updated && `Atualizado em ${page.updated}`], page.body);
     const isHome = page.slug === "inicio";
     const isProjectsIndex = page.slug === "projetos" && projects.length > 0;
+    const ogImage = await writeOgImage(page.slug, {
+      title: isHome ? site.title : page.title,
+      subtitle: page.description,
+      kind: isHome ? "Notas & Projetos" : "Página",
+    });
     await writeRoute(page.route, renderLayout({
       title: isHome ? "" : page.title,
       description: page.description,
@@ -575,6 +596,7 @@ async function build() {
           ? projectsIndexBody(page, projects, md)
           : staticPageBody(page, "", md),
       markdownPath: md,
+      ogImage,
     }));
     sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
   }
@@ -593,13 +615,18 @@ async function build() {
     if (!project.draft) sitemap.push({ route: project.route, lastmod: project.updated || null });
   }
 
-  await writeRoute("/arquivo/", renderLayout({ title: "Arquivo", description: "Todos os artigos, agrupados por mês.", path: "/arquivo/", body: archiveBody(posts) }));
+  const archiveOg = await writeOgImage("arquivo", {
+    title: "Arquivo",
+    subtitle: "Todos os artigos publicados, agrupados por mês.",
+    kind: "Índice",
+  });
+  await writeRoute("/arquivo/", renderLayout({ title: "Arquivo", description: "Todos os artigos, agrupados por mês.", path: "/arquivo/", body: archiveBody(posts), ogImage: archiveOg }));
   sitemap.push({ route: "/arquivo/", lastmod: published[0]?.date || null });
 
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i];
     const md = await writeMarkdownCopy(post.route, post.title, [post.description, post.tldr && `TL;DR: ${post.tldr}`, `Publicado em ${post.date}`, post.tags.length && `Tags: ${post.tags.join(", ")}`], post.body);
-    const ogImage = await writeOgImage(`post-${post.slug}`, { title: post.title, subtitle: post.description, kind: formatDateLong(post.date) });
+    const ogImage = await writeOgImage(post.slug, { title: post.title, subtitle: post.description, kind: formatDateLong(post.date) });
     await writeRoute(post.route, renderLayout({
       title: post.title,
       description: post.description,
@@ -607,6 +634,7 @@ async function build() {
       body: postBody(post, posts[i - 1], posts[i + 1], posts, md),
       ogType: "article",
       publishedDate: post.date,
+      tags: post.tags,
       markdownPath: md,
       ogImage,
     }));
@@ -621,9 +649,11 @@ async function build() {
       tagMap.get(slug).posts.push(post);
     }
   }
-  await writeRoute("/tags/", renderLayout({ title: "Tags", description: "Artigos agrupados por assunto.", path: "/tags/", body: tagsIndexBody(tagMap) }));
+  const tagsOg = await writeOgImage("tags", { title: "Tags", subtitle: "Artigos agrupados por assunto.", kind: "Índice" });
+  await writeRoute("/tags/", renderLayout({ title: "Tags", description: "Artigos agrupados por assunto.", path: "/tags/", body: tagsIndexBody(tagMap), ogImage: tagsOg }));
   for (const [slug, t] of tagMap) {
-    await writeRoute(tagRoute(slug), renderLayout({ title: `#${slug}`, description: `Artigos com a tag #${slug}.`, path: tagRoute(slug), body: tagBody(slug, t.posts) }));
+    const tagOg = await writeOgImage(`tag-${slug}`, { title: `#${slug}`, subtitle: `Artigos com a tag #${slug}.`, kind: "Tag" });
+    await writeRoute(tagRoute(slug), renderLayout({ title: `#${slug}`, description: `Artigos com a tag #${slug}.`, path: tagRoute(slug), body: tagBody(slug, t.posts), ogImage: tagOg }));
   }
 
   await writeFile(path.join(distDir, "404.html"), renderLayout({

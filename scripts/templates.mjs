@@ -63,12 +63,17 @@ export function renderLayout({
   body = "",
   ogType = "website",
   publishedDate = null,
+  tags = [],
   markdownPath = null,
   ogImage = null,
 }) {
   const fullTitle = title ? `${title} · ${site.title}` : site.title;
   const canonicalUrl = site.url + path;
-  const ogImageUrl = ogImage ? site.url + ogImage : `${site.url}/images/willers-logo.png`;
+  const ogImageUrl = site.url + (ogImage || "/og/inicio.png");
+  const ogTitle = title || site.title;
+  const articleTags = ogType === "article" && Array.isArray(tags)
+    ? tags.map((t) => `<meta property="article:tag" content="${escapeAttr(t)}">\n`).join("")
+    : "";
   const nav = site.nav
     .map((i) => `<a href="${escapeAttr(i.href)}"${isActive(i.href, path) ? ' aria-current="page"' : ""}>${escapeHtml(i.label)}</a>`)
     .join("");
@@ -83,17 +88,23 @@ export function renderLayout({
 <meta name="description" content="${escapeAttr(description)}">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="${escapeAttr(canonicalUrl)}">
-<meta property="og:title" content="${escapeAttr(title || site.title)}">
+<meta property="og:title" content="${escapeAttr(ogTitle)}">
 <meta property="og:description" content="${escapeAttr(description)}">
 <meta property="og:type" content="${escapeAttr(ogType)}">
 <meta property="og:url" content="${escapeAttr(canonicalUrl)}">
 <meta property="og:site_name" content="${escapeAttr(site.title)}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:image" content="${escapeAttr(ogImageUrl)}">
-${publishedDate ? `<meta property="article:published_time" content="${escapeAttr(publishedDate)}">\n` : ""}<meta name="twitter:card" content="summary">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escapeAttr(ogTitle)} — ${escapeAttr(site.title)}">
+${publishedDate ? `<meta property="article:published_time" content="${escapeAttr(publishedDate)}">\n` : ""}${articleTags}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="${escapeAttr(site.author.xHandle)}">
-<meta name="twitter:title" content="${escapeAttr(title || site.title)}">
+<meta name="twitter:creator" content="${escapeAttr(site.author.xHandle)}">
+<meta name="twitter:title" content="${escapeAttr(ogTitle)}">
 <meta name="twitter:description" content="${escapeAttr(description)}">
+<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/images/willers-logo.png">
 <link rel="alternate" type="application/rss+xml" title="${escapeAttr(site.title)}" href="/rss.xml">

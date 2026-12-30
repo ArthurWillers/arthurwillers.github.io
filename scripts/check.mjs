@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPages, readPosts, readProjects } from "./build.mjs";
@@ -6,6 +6,8 @@ import { renderMarkdown, slugify, stripFencedCode } from "./markdown.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const staticDir = path.join(rootDir, "static");
+const distDir = path.join(rootDir, "dist");
+const verifyDist = process.argv.includes("--verify-dist");
 
 async function fileExists(filePath) {
   try {
@@ -200,6 +202,25 @@ async function check() {
         if (ids && !ids.has(anchor)) {
           fail(doc.sourcePath, `âncora interna quebrada: "${href}"`);
         }
+      }
+    }
+  }
+
+  // Validação opcional dos OG PNGs gerados em dist/og/ (quando dist/ já existe ou --verify-dist)
+  if (verifyDist || (await fileExists(path.join(distDir, "og")))) {
+    const expectedOgs = [
+      ...pages.map((p) => `${slugify(p.slug)}.png`),
+      "arquivo.png",
+      ...projects.filter((p) => !p.draft).map((p) => `projeto-${slugify(p.slug)}.png`),
+      ...posts.filter((p) => !p.draft).map((p) => `${slugify(p.slug)}.png`),
+    ];
+    for (const ogFile of expectedOgs) {
+      const full = path.join(distDir, "og", ogFile);
+      try {
+        const st = await stat(full);
+        if (!st.isFile() || st.size === 0) fail(`dist/og/${ogFile}`, "OG PNG vazio");
+      } catch {
+        fail(`dist/og/${ogFile}`, "OG PNG esperado não encontrado após o build");
       }
     }
   }
