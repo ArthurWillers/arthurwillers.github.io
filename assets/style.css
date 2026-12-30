@@ -260,9 +260,6 @@ a { color: var(--primary); }
   color: var(--ink-muted);
   font: 400 0.74rem/1.4 var(--mono);
 }
-.search-toggle,
-.mobile-search-panel,
-.header-search--mobile { display: none; }
 
 .icon-button {
   position: relative;
@@ -291,6 +288,9 @@ a { color: var(--primary); }
 .theme-icon { display: inline-flex; }
 .theme-icon--dark, html.dark .theme-icon--light { display: none; }
 html.dark .theme-icon--dark { display: inline-flex; }
+.search-toggle,
+.mobile-search-panel,
+.header-search--mobile { display: none; }
 
 /* ---------- Página / listagens ---------- */
 .page { display: block; width: 100%; flex: 1 0 auto; }
