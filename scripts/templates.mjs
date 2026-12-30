@@ -127,10 +127,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="shell site-footer__inner">
-    <div>
-      <a class="site-footer__brand" href="/">${escapeHtml(site.title)}</a>
-      <p>&copy; ${year > site.since ? `${site.since}&ndash;${year}` : year} ${escapeHtml(site.author.name)}.</p>
-    </div>
+    <p class="site-footer__copy">&copy; ${year > site.since ? `${site.since}&ndash;${year}` : year} ${escapeHtml(site.author.name)}</p>
     <nav class="site-footer__links" aria-label="Navegação do rodapé">
       <a href="/arquivo/">Arquivo</a>
       <a href="/tags/">Tags</a>

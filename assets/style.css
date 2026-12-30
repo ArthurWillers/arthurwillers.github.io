@@ -741,9 +741,8 @@ html.dark .theme-icon--dark { display: inline-flex; }
 
 /* ---------- Rodapé ---------- */
 .site-footer { border-top: 1px solid var(--border); background: var(--paper); color: var(--ink-muted); view-transition-name: site-footer; }
-.site-footer__inner { display: flex; min-height: 5.5rem; align-items: center; justify-content: space-between; gap: 1.25rem; padding-block: 1.25rem; }
-.site-footer__brand { font-size: 1.15rem; }
-.site-footer p { margin: 0.35rem 0 0; font-size: 0.72rem; white-space: nowrap; }
+.site-footer__inner { display: flex; min-height: 4.5rem; align-items: center; justify-content: space-between; gap: 1rem 1.25rem; padding-block: 1.15rem; }
+.site-footer__copy { margin: 0; font: 400 0.72rem/1.2 var(--mono); color: var(--ink-muted); white-space: nowrap; }
 .site-footer__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem 0.85rem; }
 .site-footer__links a { color: var(--primary); font: 0.68rem/1.2 var(--mono); text-underline-offset: 3px; transition: color 160ms ease; }
 .site-footer__links a:hover,
