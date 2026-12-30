@@ -122,7 +122,14 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" hr
 <header class="site-header">
   <nav class="shell site-header__inner" aria-label="Navegação principal">
     <a class="wordmark" href="/">${LOGO}<span>${escapeHtml(site.title)}</span></a>
-    <div class="site-header__links" id="site-links">${nav}</div>
+    <div class="site-header__links" id="site-links">
+      <form class="header-search header-search--mobile" action="/arquivo/" method="get" role="search" data-local-search>
+        ${ICONS.search}
+        <input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results-mobile" spellcheck="false" autocomplete="off" aria-label="Buscar no site" placeholder="Buscar no site…">
+        <ul id="search-results-mobile" class="search-dropdown search-dropdown--mobile" role="listbox" aria-live="polite" hidden></ul>
+      </form>
+      ${nav}
+    </div>
     <div class="site-header__actions">
       <form class="header-search" action="/arquivo/" method="get" role="search" data-local-search>
         ${ICONS.search}
