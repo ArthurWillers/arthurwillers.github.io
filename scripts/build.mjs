@@ -191,7 +191,7 @@ function homeBody(page, posts, projects = []) {
     : "";
   return `<div class="shell listing">
   <section class="intro">
-    <h1>${escapeHtml(site.title)}</h1>
+    <h1 class="sr-only">${escapeHtml(site.title)}</h1>
     <div class="intro__copy">${renderMarkdown(page.body)}</div>
   </section>
   ${featuredSection}
