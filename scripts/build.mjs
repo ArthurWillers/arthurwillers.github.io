@@ -228,6 +228,7 @@ function renderTldr(post) {
   const providers = [
     { name: "Claude", href: `https://claude.ai/new?q=${q}` },
     { name: "ChatGPT", href: `https://chatgpt.com/?q=${q}` },
+    { name: "Gemini", href: `https://gemini.google.com/app?q=${q}` },
     { name: "Grok", href: `https://grok.com/?q=${q}` },
   ];
   const links = providers
