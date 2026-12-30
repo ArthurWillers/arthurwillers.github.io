@@ -236,9 +236,11 @@ function contentClass(doc) {
   return doc.justify === false ? "content content--no-justify" : "content";
 }
 
-function staticPageBody(page, eyebrow = "", mdPath = null) {
-  const updated = page.updated
-    ? `<div class="article-meta article-meta--mono"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(page.updated))}</span></div>`
+function staticPageBody(page, eyebrow = "", mdPath = null, { showHistory = false } = {}) {
+  const history = showHistory ? readGitHistory(page.sourcePath) : [];
+  const lastUpdated = page.updated || history[0]?.date || null;
+  const updated = lastUpdated
+    ? `<div class="article-meta article-meta--mono"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(lastUpdated))}</span></div>`
     : "";
   return `<div class="article-page">
   <article class="article">
@@ -249,6 +251,7 @@ function staticPageBody(page, eyebrow = "", mdPath = null) {
       ${renderCopyMarkdownAction(mdPath)}
     </header>
     <div class="${contentClass(page)}">${renderMarkdown(page.body)}</div>
+    ${showHistory && history.length ? `<div class="article-after">${renderGitHistory(history)}</div>` : ""}
   </article>
 </div>`;
 }
@@ -264,6 +267,42 @@ function relatedPostsFor(post, allPosts) {
 const TLDR_EXT_ICON = bulkIcon("external", { size: 14, className: "icon-external" });
 const MD_COPY_ICON = bulkIcon("copy", { size: 14, className: "copy-btn__icon copy-btn__icon--copy" });
 const MD_CHECK_ICON = bulkIcon("check", { size: 14, className: "copy-btn__icon copy-btn__icon--done" });
+
+const REPO_URL = "https://github.com/ArthurWillers/arthurwillers.github.io";
+
+function readGitHistory(sourcePath) {
+  try {
+    const out = execFileSync(
+      "git",
+      ["log", "--follow", "--format=%H%x09%cs%x09%s", "--", sourcePath],
+      { cwd: rootDir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    ).trim();
+    if (!out) return [];
+    return out
+      .split(/\r?\n/)
+      .map((line) => {
+        const [hash, date, ...rest] = line.split("\t");
+        if (!hash || !date) return null;
+        return { hash, short: hash.slice(0, 7), date, subject: rest.join("\t").trim() };
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function renderGitHistory(history) {
+  if (!history.length) return "";
+  const items = history
+    .map(
+      (c) => `<li><time datetime="${escapeAttr(c.date)}">${escapeHtml(c.date)}</time><span class="post-history__msg">${escapeHtml(c.subject)}</span><a class="ext-link post-history__hash" href="${escapeAttr(`${REPO_URL}/commit/${c.hash}`)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(c.short)}${TLDR_EXT_ICON}</span></a></li>`,
+    )
+    .join("");
+  return `<details class="post-history">
+  <summary>Histórico de alterações (${history.length})</summary>
+  <ul class="post-history__list">${items}</ul>
+</details>`;
+}
 
 function renderCopyMarkdownAction(mdPath) {
   if (!mdPath) return "";
@@ -333,11 +372,16 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
     .map((p) => `<a class="ext-link rail-link" href="${escapeAttr(p.href)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(p.name)}${TLDR_EXT_ICON}</span></a>`)
     .join("");
 
+  const history = readGitHistory(post.sourcePath);
+  const lastEdited = history[0]?.date && history[0].date > post.date ? history[0].date : null;
+  const updatedMeta = lastEdited ? `<span aria-hidden="true">·</span><span>Atualizado em ${escapeHtml(formatDateLong(lastEdited))}</span>` : "";
+
   const leftRailHtml = isLong
     ? `<aside class="post-rail-left" aria-label="Metadados e ações rápidas">
   <div class="rail-block">
     <p class="rail-title">Publicado</p>
     <p class="rail-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time></p>
+    ${lastEdited ? `<p class="rail-meta">Atualizado em ${escapeHtml(formatDateLong(lastEdited))}</p>` : ""}
     <p class="rail-meta">${minutes} min de leitura</p>
   </div>
   <div class="rail-block">
@@ -384,12 +428,12 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
     <header class="article-header">
       <h1>${escapeHtml(post.title)}</h1>
       ${renderTags(post.tags)}
-      <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time><span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
+      <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time>${updatedMeta}<span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
       ${renderCopyMarkdownAction(mdPath)}
     </header>
     ${renderTldr(post)}
     <div class="${contentClass(post)}">${renderedHtml}</div>
-    <div class="article-after">${nav}${relatedHtml}</div>
+    <div class="article-after">${nav}${relatedHtml}${renderGitHistory(history)}</div>
   </article>
   ${tocHtml}
 </div>`;
@@ -601,7 +645,7 @@ async function build() {
       title: project.title,
       description: project.description,
       path: project.route,
-      body: staticPageBody(project, "Projeto", md),
+      body: staticPageBody(project, "Projeto", md, { showHistory: true }),
       markdownPath: md,
       ogImage,
     }));
