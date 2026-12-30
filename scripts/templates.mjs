@@ -41,7 +41,6 @@ const ICONS = {
   search: bulkIcon("search", { size: 16 }),
   moon: bulkIcon("moon", { size: 18 }),
   sun: bulkIcon("sun", { size: 18 }),
-  menu: bulkIcon("menu", { size: 20 }),
   rss: bulkIcon("rss", { size: 15, className: "footer-link__icon" }),
   github: bulkIcon("github", { size: 15, className: "footer-link__icon" }),
   linkedin: bulkIcon("linkedin", { size: 15, className: "footer-link__icon" }),
@@ -122,14 +121,7 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" hr
 <header class="site-header">
   <nav class="shell site-header__inner" aria-label="Navegação principal">
     <a class="wordmark" href="/">${LOGO}<span>${escapeHtml(site.title)}</span></a>
-    <div class="site-header__links" id="site-links">
-      <form class="header-search header-search--mobile" action="/arquivo/" method="get" role="search" data-local-search>
-        ${ICONS.search}
-        <input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results-mobile" spellcheck="false" autocomplete="off" aria-label="Buscar no site" placeholder="Buscar no site…">
-        <ul id="search-results-mobile" class="search-dropdown search-dropdown--mobile" role="listbox" aria-live="polite" hidden></ul>
-      </form>
-      ${nav}
-    </div>
+    <div class="site-header__links" id="site-links">${nav}</div>
     <div class="site-header__actions">
       <form class="header-search" action="/arquivo/" method="get" role="search" data-local-search>
         ${ICONS.search}
@@ -137,12 +129,21 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" hr
         <kbd>/</kbd>
         <ul id="search-results" class="search-dropdown" role="listbox" aria-live="polite" hidden></ul>
       </form>
+      <button type="button" class="icon-button search-toggle" data-search-toggle aria-controls="mobile-search" aria-expanded="false" aria-label="Buscar no site" title="Buscar no site">${ICONS.search}</button>
       <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema">
         <span class="theme-icon theme-icon--light">${ICONS.moon}</span><span class="theme-icon theme-icon--dark">${ICONS.sun}</span>
       </button>
-      <button type="button" class="icon-button menu-button" data-menu-toggle aria-controls="site-links" aria-expanded="false" aria-label="Menu">${ICONS.menu}</button>
     </div>
   </nav>
+  <div class="mobile-search-panel" id="mobile-search" hidden>
+    <div class="shell">
+      <form class="header-search header-search--mobile" action="/arquivo/" method="get" role="search" data-local-search>
+        ${ICONS.search}
+        <input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results-mobile" spellcheck="false" autocomplete="off" aria-label="Buscar no site" placeholder="Buscar no site…">
+        <ul id="search-results-mobile" class="search-dropdown search-dropdown--mobile" role="listbox" aria-live="polite" hidden></ul>
+      </form>
+    </div>
+  </div>
 </header>
 <main id="conteudo" class="page">
 ${body}

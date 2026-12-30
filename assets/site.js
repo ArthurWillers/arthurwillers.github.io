@@ -20,13 +20,32 @@
     syncTheme();
   }
 
-  // Menu no celular
-  var menuBtn = document.querySelector("[data-menu-toggle]");
-  var links = document.getElementById("site-links");
-  if (menuBtn && links) {
-    menuBtn.addEventListener("click", function () {
-      var open = links.classList.toggle("is-open");
-      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  // Painel de busca no celular
+  var searchToggle = document.querySelector("[data-search-toggle]");
+  var mobileSearch = document.getElementById("mobile-search");
+  var siteHeader = document.querySelector(".site-header");
+  if (searchToggle && mobileSearch) {
+    var setMobileSearch = function (open) {
+      mobileSearch.hidden = !open;
+      searchToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        var mobInput = mobileSearch.querySelector('input[name="q"]');
+        if (mobInput) mobInput.focus();
+      }
+    };
+    searchToggle.addEventListener("click", function () {
+      setMobileSearch(mobileSearch.hidden);
+    });
+    document.addEventListener("click", function (ev) {
+      if (!mobileSearch.hidden && siteHeader && !siteHeader.contains(ev.target)) {
+        setMobileSearch(false);
+      }
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !mobileSearch.hidden) {
+        setMobileSearch(false);
+        searchToggle.focus();
+      }
     });
   }
 
