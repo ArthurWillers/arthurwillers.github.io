@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "../site.config.mjs";
+import { bulkIcon } from "./icons.mjs";
 import { escapeAttr, escapeHtml, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
 import {
   formatDateLong,
@@ -14,6 +15,7 @@ import {
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pagesDir = path.join(rootDir, "content", "pages");
+const projectsDir = path.join(rootDir, "content", "projetos");
 const postsDir = path.join(rootDir, "content", "posts");
 const assetsDir = path.join(rootDir, "assets");
 const staticDir = path.join(rootDir, "static");
@@ -50,6 +52,24 @@ export async function readPages() {
     });
   }
   return pages;
+}
+
+export async function readProjects() {
+  const projects = [];
+  for (const file of await listMarkdown(projectsDir)) {
+    const fullPath = path.join(projectsDir, file);
+    const raw = await readFile(fullPath, "utf8");
+    const { data, body } = parseFrontmatter(raw, fullPath);
+    const slug = data.slug || slugify(file.replace(/\.md$/, ""));
+    projects.push({
+      ...data,
+      slug,
+      route: `/projetos/${slug}/`,
+      body,
+      sourcePath: path.relative(rootDir, fullPath),
+    });
+  }
+  return projects;
 }
 
 export async function readPosts() {
@@ -148,6 +168,13 @@ function tagBody(slug, posts) {
 </div>`;
 }
 
+const NAV_PREV_ICON = bulkIcon("chevronLeft", { size: 16, className: "next-post__icon" });
+const NAV_NEXT_ICON = bulkIcon("chevronRight", { size: 16, className: "next-post__icon" });
+
+function contentClass(doc) {
+  return doc.justify === false ? "content content--no-justify" : "content";
+}
+
 function staticPageBody(page) {
   const updated = page.updated
     ? `<div class="article-meta"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(page.updated))}</span></div>`
@@ -158,7 +185,7 @@ function staticPageBody(page) {
       <h1>${escapeHtml(page.title)}</h1>
       ${updated}
     </header>
-    <div class="content">${renderMarkdown(page.body)}</div>
+    <div class="${contentClass(page)}">${renderMarkdown(page.body)}</div>
   </article>
 </div>`;
 }
@@ -166,8 +193,8 @@ function staticPageBody(page) {
 function postBody(post, newer, older) {
   const nav = newer || older
     ? `<nav class="next-post" aria-label="Navegação cronológica">
-  ${older ? `<a href="${escapeAttr(older.route)}"><small>← Anterior</small><span>${escapeHtml(older.title)}</span></a>` : ""}
-  ${newer ? `<a class="next-post__next" href="${escapeAttr(newer.route)}"><small>Próximo →</small><span>${escapeHtml(newer.title)}</span></a>` : ""}
+  ${older ? `<a href="${escapeAttr(older.route)}"><small>${NAV_PREV_ICON}<span>Anterior</span></small><span>${escapeHtml(older.title)}</span></a>` : ""}
+  ${newer ? `<a class="next-post__next" href="${escapeAttr(newer.route)}"><small><span>Próximo</span>${NAV_NEXT_ICON}</small><span>${escapeHtml(newer.title)}</span></a>` : ""}
 </nav>`
     : "";
   return `<div class="article-page">
@@ -177,7 +204,7 @@ function postBody(post, newer, older) {
       ${renderTags(post.tags)}
       <div class="article-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time>${post.draft ? "<span>· rascunho</span>" : ""}</div>
     </header>
-    <div class="content">${renderMarkdown(post.body)}</div>
+    <div class="${contentClass(post)}">${renderMarkdown(post.body)}</div>
     <div class="article-after">${nav}</div>
   </article>
 </div>`;
@@ -280,6 +307,7 @@ async function build() {
   await cp(assetsDir, path.join(distDir, "assets"), { recursive: true });
 
   const pages = await readPages();
+  const projects = (await readProjects()).filter((p) => includeDrafts || !p.draft);
   const allPosts = await readPosts();
   const posts = allPosts.filter((p) => p.route && (includeDrafts || !p.draft));
   const published = posts.filter((p) => !p.draft);
@@ -296,6 +324,18 @@ async function build() {
       markdownPath: md,
     }));
     sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
+  }
+
+  for (const project of projects) {
+    const md = await writeMarkdownCopy(project.route, project.title, [project.description, project.updated && `Atualizado em ${project.updated}`], project.body);
+    await writeRoute(project.route, renderLayout({
+      title: project.title,
+      description: project.description,
+      path: project.route,
+      body: staticPageBody(project),
+      markdownPath: md,
+    }));
+    if (!project.draft) sitemap.push({ route: project.route, lastmod: project.updated || null });
   }
 
   await writeRoute("/arquivo/", renderLayout({ title: "Arquivo", description: "Todos os artigos, agrupados por mês.", path: "/arquivo/", body: archiveBody(posts) }));

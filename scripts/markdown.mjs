@@ -53,12 +53,15 @@ export function parseFrontmatter(raw, filePath = "") {
       data.tags = parseList(value);
     } else if (key === "draft") {
       data.draft = value.toLowerCase() === "true";
+    } else if (key === "justify") {
+      data.justify = value.toLowerCase() !== "false";
     } else {
       data[key] = value.replace(/^["']|["']$/g, "");
     }
   }
   if (!Array.isArray(data.tags)) data.tags = [];
   if (typeof data.draft !== "boolean") data.draft = false;
+  if (typeof data.justify !== "boolean") data.justify = true;
 
   const body = normalized.slice(match[0].length).replace(/^\r?\n/, "");
   return { data, body, raw: normalized };
@@ -161,6 +164,14 @@ export function isExternalUrl(href) {
 }
 
 const EXTERNAL_ICON = bulkIcon("external", { size: 14, className: "ext-icon" });
+const PREV_ICON = bulkIcon("chevronLeft", { size: 22 });
+const NEXT_ICON = bulkIcon("chevronRight", { size: 22 });
+
+function renderFigure(alt, href, title, slide = false) {
+  const caption = title || alt;
+  const cls = slide ? ' class="photo-carousel__slide" data-slide' : "";
+  return `<figure${cls}><img src="${escapeAttr(href)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async">${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""}</figure>`;
+}
 
 export function renderInline(text) {
   const codeSpans = [];
@@ -210,6 +221,7 @@ export function renderMarkdown(markdown) {
   const blocks = [];
   const seenSlugs = new Map();
   let i = 0;
+  let nextNoJustify = false;
 
   const uniqueSlug = (title) => {
     const base = slugify(title) || "secao";
@@ -223,6 +235,43 @@ export function renderMarkdown(markdown) {
 
     if (!line.trim()) {
       i++;
+      continue;
+    }
+
+    // Diretiva inline de opt-out da justificação
+    if (/^<!--\s*no-justify\s*-->$/i.test(line.trim())) {
+      nextNoJustify = true;
+      i++;
+      continue;
+    }
+
+    // Bloco de carrossel de fotos: :::carousel ... :::
+    if (/^:::carousel\s*$/i.test(line.trim())) {
+      const slides = [];
+      i++;
+      while (i < lines.length && !/^:::\s*$/.test(lines[i].trim())) {
+        const img = lines[i].trim().match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/);
+        if (img) slides.push({ alt: img[1], href: img[2], title: img[3] || "" });
+        i++;
+      }
+      if (i < lines.length && /^:::\s*$/.test(lines[i].trim())) i++;
+      if (slides.length === 1) {
+        const s = slides[0];
+        blocks.push(renderFigure(s.alt, s.href, s.title, false));
+      } else if (slides.length > 1) {
+        const slidesHtml = slides.map((s) => renderFigure(s.alt, s.href, s.title, true)).join("\n");
+        blocks.push(
+          `<section class="photo-carousel" data-carousel tabindex="0" aria-roledescription="carrossel" aria-label="Galeria de fotos">
+  <div class="photo-carousel__track">${slidesHtml}</div>
+  <div class="photo-carousel__controls" hidden>
+    <button type="button" class="photo-carousel__btn" data-carousel-prev aria-label="Foto anterior">${PREV_ICON}</button>
+    <span class="photo-carousel__counter" data-carousel-counter aria-live="polite">1 / ${slides.length}</span>
+    <button type="button" class="photo-carousel__btn" data-carousel-next aria-label="Próxima foto">${NEXT_ICON}</button>
+  </div>
+</section>`,
+        );
+      }
+      nextNoJustify = false;
       continue;
     }
 
@@ -325,10 +374,8 @@ export function renderMarkdown(markdown) {
     const standaloneImg = line.trim().match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/);
     if (standaloneImg) {
       const [, alt, href, title] = standaloneImg;
-      const caption = title || alt;
-      blocks.push(
-        `<figure><img src="${escapeAttr(href)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async">${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""}</figure>`,
-      );
+      blocks.push(renderFigure(alt, href, title, false));
+      nextNoJustify = false;
       i++;
       continue;
     }
@@ -339,6 +386,8 @@ export function renderMarkdown(markdown) {
       i < lines.length &&
       lines[i].trim() &&
       !/^```/.test(lines[i]) &&
+      !/^:::/.test(lines[i].trim()) &&
+      !/^<!--\s*no-justify\s*-->$/i.test(lines[i].trim()) &&
       !/^(#{1,6})\s+/.test(lines[i]) &&
       !/^>\s?/.test(lines[i]) &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
@@ -348,7 +397,14 @@ export function renderMarkdown(markdown) {
       paraLines.push(lines[i].trim());
       i++;
     }
-    blocks.push(`<p>${renderInline(paraLines.join(" "))}</p>`);
+    let paraText = paraLines.join(" ");
+    let noJustify = nextNoJustify;
+    nextNoJustify = false;
+    if (/<!--\s*no-justify\s*-->/i.test(paraText)) {
+      noJustify = true;
+      paraText = paraText.replace(/<!--\s*no-justify\s*-->\s*/gi, "").trim();
+    }
+    blocks.push(`<p${noJustify ? ' class="no-justify"' : ""}>${renderInline(paraText)}</p>`);
   }
 
   return blocks.join("\n");

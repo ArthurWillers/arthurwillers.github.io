@@ -50,4 +50,49 @@
       input.focus();
     });
   }
+
+  // Carrossel de fotos nativo (:::carousel)
+  var carousels = document.querySelectorAll("[data-carousel]");
+  for (var i = 0; i < carousels.length; i++) {
+    (function (el) {
+      var slides = el.querySelectorAll("[data-slide]");
+      if (slides.length < 2) return;
+      var controls = el.querySelector(".photo-carousel__controls");
+      var prev = el.querySelector("[data-carousel-prev]");
+      var next = el.querySelector("[data-carousel-next]");
+      var counter = el.querySelector("[data-carousel-counter]");
+      var index = 0;
+
+      function show(n) {
+        index = (n + slides.length) % slides.length;
+        for (var j = 0; j < slides.length; j++) {
+          slides[j].classList.toggle("is-active", j === index);
+        }
+        if (counter) counter.textContent = (index + 1) + " / " + slides.length;
+      }
+
+      el.setAttribute("data-carousel-ready", "1");
+      if (controls) controls.hidden = false;
+      show(0);
+
+      if (prev) prev.addEventListener("click", function () { show(index - 1); });
+      if (next) next.addEventListener("click", function () { show(index + 1); });
+
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); show(index - 1); }
+        else if (ev.key === "ArrowRight") { ev.preventDefault(); show(index + 1); }
+      });
+
+      var startX = null;
+      el.addEventListener("touchstart", function (ev) {
+        if (ev.touches.length === 1) startX = ev.touches[0].clientX;
+      }, { passive: true });
+      el.addEventListener("touchend", function (ev) {
+        if (startX === null || !ev.changedTouches.length) return;
+        var dx = ev.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    })(carousels[i]);
+  }
 })();

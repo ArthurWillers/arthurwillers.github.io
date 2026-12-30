@@ -1,7 +1,7 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readPages, readPosts } from "./build.mjs";
+import { readPages, readPosts, readProjects } from "./build.mjs";
 import { renderMarkdown, slugify, stripFencedCode } from "./markdown.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,6 +44,7 @@ async function check() {
   const fail = (file, message) => errors.push(`${file}: ${message}`);
 
   const pages = await readPages();
+  const projects = await readProjects();
   const posts = await readPosts();
 
   const knownRoutes = new Set(["/", "/arquivo/", "/tags/", "/rss.xml", "/sitemap.xml", "/robots.txt", "/llms.txt", "/llms-full.txt", "/404.html"]);
@@ -69,6 +70,23 @@ async function check() {
     }
     knownRoutes.add(page.route);
     anchorsByRoute.set(page.route, extractHeadingIds(page.body));
+  }
+
+  // Validação de páginas opcionais de projetos (content/projetos/*.md)
+  for (const project of projects) {
+    if (!project.title || !project.title.trim()) {
+      fail(project.sourcePath, "frontmatter sem 'title'");
+    }
+    if (!project.description || !project.description.trim()) {
+      fail(project.sourcePath, "frontmatter sem 'description'");
+    }
+    if (project.updated && !isValidIsoDate(project.updated)) {
+      fail(project.sourcePath, `campo 'updated' inválido: "${project.updated}" (use YYYY-MM-DD)`);
+    }
+    if (!project.draft) {
+      knownRoutes.add(project.route);
+      anchorsByRoute.set(project.route, extractHeadingIds(project.body));
+    }
   }
 
   // Validação de posts (inclui rascunhos)
@@ -98,10 +116,38 @@ async function check() {
     }
   }
 
-  // Validação de links internos e imagens locais
-  const docsToScan = [...pages, ...posts];
+  // Validação de links internos, blocos :::carousel e imagens locais
+  const docsToScan = [...pages, ...projects, ...posts];
   for (const doc of docsToScan) {
     const prose = stripFencedCode(doc.body);
+
+    // Validação de blocos :::carousel ... :::
+    const lines = prose.split(/\r?\n/);
+    let inCarousel = false;
+    let carouselImgs = 0;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!inCarousel && /^:::carousel\s*$/i.test(trimmed)) {
+        inCarousel = true;
+        carouselImgs = 0;
+        continue;
+      }
+      if (inCarousel) {
+        if (/^:::\s*$/.test(trimmed)) {
+          if (carouselImgs === 0) {
+            fail(doc.sourcePath, "bloco :::carousel sem nenhuma imagem válida");
+          }
+          inCarousel = false;
+          continue;
+        }
+        if (/^!\[[^\]]*\]\([^\s)]+(?:\s+"[^"]*")?\)$/.test(trimmed)) {
+          carouselImgs++;
+        }
+      }
+    }
+    if (inCarousel) {
+      fail(doc.sourcePath, "bloco :::carousel não foi fechado com ':::'");
+    }
 
     // Imagens ![alt](src "legenda")
     for (const m of prose.matchAll(/!\[[^\]]*\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) {
