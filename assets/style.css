@@ -387,7 +387,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
   background: transparent;
   color: var(--ink-muted);
   font: 500 0.68rem/1 var(--mono);
-  padding: 0.38rem 0.65rem;
+  padding: 0.45rem 0.7rem;
   cursor: pointer;
   transition: color 150ms ease, background-color 150ms ease;
 }
@@ -786,11 +786,12 @@ html.dark .theme-icon--dark { display: inline-flex; }
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.35rem 0.65rem 0.35rem 0.9rem;
+  padding: 0.45rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 .code-lang {
+  padding-inline-start: 0.4rem;
   color: var(--brass);
   font: 600 0.64rem/1 var(--mono);
   text-transform: uppercase;
@@ -802,8 +803,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  height: 1.75rem;
-  padding: 0 0.55rem;
+  padding: 0.45rem 0.65rem;
   border: 1px solid var(--border);
   border-radius: 3px;
   background: transparent;
@@ -1229,7 +1229,7 @@ html:not(.dark) .theme-icon--light {
     background: transparent;
     color: var(--ink-muted);
     font: 500 0.68rem/1 var(--mono);
-    padding: 0.4rem 0.6rem;
+    padding: 0.45rem 0.65rem;
     cursor: pointer;
     transition: color 150ms ease, border-color 150ms ease;
   }
@@ -1240,7 +1240,7 @@ html:not(.dark) .theme-icon--light {
 
 .back-to-top {
   position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 35;
-  height: 2.25rem; padding: 0 0.75rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--border-strong); border-radius: var(--radius);
   background: var(--surface); color: var(--primary);
   font: 500 0.72rem/1 var(--mono); cursor: pointer;
