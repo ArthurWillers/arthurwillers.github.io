@@ -30,8 +30,8 @@ const PATHS = {
   // LinkedIn (centrado em x=12)
   linkedin: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><circle cx="8.45" cy="8.15" r="1.3" fill="currentColor"/><rect x="7.3" y="10.6" width="2.3" height="6.6" rx="0.85" fill="currentColor"/><path d="M11.35 10.6h2.15v.95c.4-.62 1.1-1.1 2.1-1.1 1.7 0 2.65 1.1 2.65 2.95v3.8h-2.3v-3.35c0-.88-.4-1.4-1.15-1.4-.8 0-1.25.55-1.25 1.45v3.3h-2.2v-6.6Z" fill="currentColor"/>`,
 
-  // X (centrado em x=12, y=12)
-  x: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M6.8 6.8h2.55l2.85 3.9 3.35-3.9h1.65l-4.15 4.8 4.55 6.2h-2.55l-3.15-4.3-3.65 4.3H6.6l4.45-5.2-4.25-5.8Z" fill="currentColor"/>`,
+  // X (marca oficial escalada e centrada no badge 19x19)
+  x: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path transform="translate(5.04 5.04) scale(0.58)" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/>`,
 };
 
 export function bulkIcon(name, { size = 18, className = "" } = {}) {
