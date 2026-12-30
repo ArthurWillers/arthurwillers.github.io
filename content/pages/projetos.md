@@ -29,7 +29,7 @@ Programa de terminal pra gravar CD de áudio no Linux. Tá pausado desde maio de
 
 ## [Confeita](/projetos/confeita/)
 
-Sistema de confeitaria caseira que fiz pra minha mãe. Ela usa no celular pra controlar encomendas, custos e o cardápio.
+Sistema de confeitaria caseira para controlar encomendas, custos e o cardápio pelo celular.
 
 <!-- no-justify -->
 [Página do projeto](/projetos/confeita/) · [Repositório](https://github.com/ArthurWillers/confeita).
