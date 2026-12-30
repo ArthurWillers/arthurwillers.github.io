@@ -1,5 +1,6 @@
-// Pipeline próprio de frontmatter + Markdown para HTML, sem dependências externas.
+// Pipeline próprio de frontmatter + Markdown para HTML, sem dependências npm.
 import { site } from "../site.config.mjs";
+import { highlightCode } from "./highlight.mjs";
 import { bulkIcon } from "./icons.mjs";
 
 export function escapeHtml(value) {
@@ -99,75 +100,7 @@ export function stripFencedCode(markdown) {
     .join("\n");
 }
 
-// Highlighter léxico enxuto para blocos de código mais comuns.
-const KEYWORDS = {
-  php: new Set(["<?php", "namespace", "use", "class", "interface", "trait", "extends", "implements", "public", "protected", "private", "static", "readonly", "function", "fn", "return", "if", "elseif", "else", "foreach", "for", "while", "switch", "match", "case", "default", "break", "continue", "new", "try", "catch", "finally", "throw", "true", "false", "null", "array", "string", "int", "float", "bool", "void", "self", "parent", "echo"]),
-  js: new Set(["import", "export", "from", "default", "const", "let", "var", "function", "return", "if", "else", "for", "of", "in", "while", "switch", "case", "break", "continue", "try", "catch", "finally", "throw", "new", "async", "await", "class", "extends", "true", "false", "null", "undefined", "typeof"]),
-  bash: new Set(["if", "then", "else", "fi", "for", "in", "do", "done", "case", "esac", "export", "cd", "ls", "git", "npm", "node", "php", "composer", "curl", "echo", "mkdir", "rm", "cp", "mv"]),
-  sql: new Set(["SELECT", "FROM", "WHERE", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE", "INDEX", "JOIN", "LEFT", "RIGHT", "INNER", "ON", "AS", "AND", "OR", "NOT", "NULL", "ORDER", "BY", "GROUP", "LIMIT", "ASC", "DESC", "PRIMARY", "KEY"]),
-  go: new Set(["package", "import", "func", "return", "if", "else", "for", "range", "switch", "case", "default", "type", "struct", "interface", "var", "const", "defer", "go", "true", "false", "nil"]),
-};
-
-function langGroup(lang) {
-  const l = String(lang || "").toLowerCase();
-  if (l === "php" || l === "blade") return "php";
-  if (["js", "javascript", "mjs", "cjs", "ts", "typescript", "jsx", "tsx"].includes(l)) return "js";
-  if (["sh", "bash", "zsh", "shell", "console"].includes(l)) return "bash";
-  if (l === "sql") return "sql";
-  if (l === "go" || l === "golang") return "go";
-  if (["json", "html", "xml", "svg", "css", "yaml", "yml"].includes(l)) return l;
-  return "";
-}
-
-export function highlightCode(code, lang = "") {
-  const group = langGroup(lang);
-  if (!group) return escapeHtml(code);
-
-  const kw = KEYWORDS[group];
-  if (group === "html" || group === "xml" || group === "svg") {
-    return escapeHtml(code)
-      .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-c">$1</span>')
-      .replace(/(&lt;\/?[a-zA-Z0-9:-]+)/g, '<span class="tok-t">$1</span>')
-      .replace(/(&quot;[^&]*&quot;)/g, '<span class="tok-s">$1</span>');
-  }
-
-  const tokenRe = group === "bash" || group === "yaml" || group === "yml"
-    ? /(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_][\w-]*\b)/g
-    : group === "sql"
-      ? /(--[^\n]*|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g
-      : /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\$[a-zA-Z_]\w*|<\?php|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_]\w*\b)/g;
-
-  let out = "";
-  let last = 0;
-  for (const m of code.matchAll(tokenRe)) {
-    const idx = m.index ?? 0;
-    if (idx > last) out += escapeHtml(code.slice(last, idx));
-    const tok = m[0];
-    if (
-      tok.startsWith("//") ||
-      tok.startsWith("/*") ||
-      (group === "sql" && tok.startsWith("--")) ||
-      ((group === "bash" || group === "yaml" || group === "yml" || group === "php") && tok.startsWith("#") && !tok.startsWith("#["))
-    ) {
-      out += `<span class="tok-c">${escapeHtml(tok)}</span>`;
-    } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
-      out += `<span class="tok-s">${escapeHtml(tok)}</span>`;
-    } else if (/^\d/.test(tok)) {
-      out += `<span class="tok-n">${escapeHtml(tok)}</span>`;
-    } else if (group === "php" && tok.startsWith("$")) {
-      out += `<span class="tok-v">${escapeHtml(tok)}</span>`;
-    } else if (kw && (group === "sql" ? kw.has(tok.toUpperCase()) : kw.has(tok))) {
-      out += `<span class="tok-k">${escapeHtml(tok)}</span>`;
-    } else if (group === "json" && code.slice(idx + tok.length).trimStart().startsWith(":")) {
-      out += `<span class="tok-t">${escapeHtml(tok)}</span>`;
-    } else {
-      out += escapeHtml(tok);
-    }
-    last = idx + tok.length;
-  }
-  if (last < code.length) out += escapeHtml(code.slice(last));
-  return out;
-}
+export { highlightCode };
 
 export function isExternalUrl(href) {
   if (!/^https?:\/\//i.test(href)) return false;
