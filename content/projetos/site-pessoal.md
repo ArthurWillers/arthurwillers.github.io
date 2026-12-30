@@ -2,10 +2,10 @@
 title: Site pessoal
 slug: site-pessoal
 stack: [nodejs, html, css]
-description: Gerador estático próprio em Node.js ESM sem dependências npm, feito para este blog e catálogo de projetos.
+description: Este site. Blog e portfólio feitos do zero, sem gerador pronto.
 ---
 
-Este site é gerado por um conjunto pequeno de scripts próprios em Node.js ESM dentro de `scripts/`, sem Hugo, Astro nem dependências no `package.json`. O objetivo é manter cada parte compreensível e produzir HTML leve com CSS e JavaScript mínimos.
+Fiz este site do zero, sem Hugo nem tema pronto, porque eu queria entender cada pedaço e deixar a leitura simples. Tem tema claro e escuro, busca e as páginas dos meus projetos.
 
 ## Pipeline de build e conteúdo
 

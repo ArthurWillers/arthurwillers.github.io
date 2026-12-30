@@ -2,10 +2,10 @@
 title: SGE
 slug: sge
 stack: [laravel, livewire, postgresql]
-description: Sistema web de gestão de estágios do IFFar, cobrindo solicitações, jornadas, documentos versionados e avaliações.
+description: Sistema de gestão de estágios do IFFar. Trabalhei nele como bolsista de extensão, de junho de 2025 a dezembro de 2026.
 ---
 
-O SGE é a aplicação web desenvolvida para gerenciar fluxos acadêmicos e administrativos de estágios no Instituto Federal Farroupilha (IFFar), contemplando perfis de aluno, orientador, empresa concedente e gestão do campus. Participei do desenvolvimento e da manutenção como bolsista de extensão entre junho de 2025 e dezembro de 2026.
+No SGE eu trabalhei na manutenção e em funcionalidades novas do sistema de gestão de estágios do IFFar, pensando em aluno, orientador e empresa. Foi onde eu aprendi a mexer em sistema grande, com regra de verdade e gente de verdade dependendo dele.
 
 ## O que o sistema cobre
 

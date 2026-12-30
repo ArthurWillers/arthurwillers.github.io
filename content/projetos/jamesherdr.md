@@ -2,10 +2,10 @@
 title: JamesHerdr
 slug: jamesherdr
 stack: [go, linux, cli]
-description: CLI em Go (jh), layout e conjunto de módulos pro Herdr com organização por projeto e temas sincronizados com o Omarchy.
+description: CLI em Go e layout pro Herdr, do jeito que eu trabalho: projetos, sessões e tema sincronizado com o Omarchy.
 ---
 
-O JamesHerdr é um conjunto de layout, módulos de interface e utilitários de linha de comando para o Herdr no Linux. Ele organiza o espaço de trabalho por projeto em vez de janelas soltas e mantém as cores sincronizadas com o tema ativo do Omarchy.
+O JamesHerdr é meu ambiente de trabalho no terminal. A CLI `jh`, em Go, cuida dos projetos e das sessões, e o layout organiza tudo por projeto em vez de deixar um monte de janela solta. O tema acompanha o Omarchy, então trocou o tema do sistema, trocou junto. É ferramenta que eu fiz pra mim e deixo pública pra quem quiser aproveitar.
 
 ## CLI `jh` e organização por projeto
 

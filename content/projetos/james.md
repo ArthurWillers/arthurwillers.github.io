@@ -2,10 +2,10 @@
 title: James
 slug: james
 stack: [laravel, php, postgresql]
-description: ERP pessoal auto-hospedado e de código aberto (GPL-3.0). Versão 1 em uso diário com finanças, acertos e contatos; versão 2 em planejamento.
+description: Meu sistema pessoal, auto-hospedado e de código aberto (GPL-3.0). A versão atual eu uso todo dia; a próxima ainda tá em planejamento.
 ---
 
-O James é um ERP pessoal auto-hospedado, licenciado em GPL-3.0, pensado para rodar em servidor próprio com um único dono e sem nuvem de terceiros com os dados. O projeto tem duas frentes: a série `1.x` (`james-legacy`), em uso diário, e o planejamento da versão `2.0` (`james`).
+O James é onde eu organizo minhas finanças e o resto da minha rotina, rodando no meu próprio servidor. A versão de hoje (`james-legacy`) tá em uso diário e recebe correção quando aparece problema. O James 2 é a reescrita que eu venho planejando com calma, sem data pra ficar pronta. Prefiro planejar direito a sair codando e ter que refazer.
 
 ## Módulos da versão 1 (`james-legacy`)
 

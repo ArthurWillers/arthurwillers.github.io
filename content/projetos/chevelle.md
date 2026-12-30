@@ -2,10 +2,10 @@
 title: Chevelle
 slug: chevelle
 stack: [python, rust, linux]
-description: Programa de terminal no Linux para masterizar e gravar CDs de áudio com ffmpeg e wodim.
+description: Programa de terminal pra gravar CD de áudio no Linux. Tá pausado desde maio de 2026.
 ---
 
-O Chevelle é uma interface de terminal (TUI) para preparar faixas e gravar CDs de áudio diretamente em drives ópticos locais (`/dev/sr0`) no Linux. Ele encapsula `ffmpeg` e `wodim` em um painel navegável pelo terminal, pensado para máquinas sem ambiente gráfico.
+O Chevelle grava CD de áudio a partir dos arquivos, direto do terminal, porque o único drive que eu tenho fica no notebook que uso de servidor. A versão atual é em Python e tá parada desde maio de 2026. A ideia é reescrever em Rust, num binário só, e cuidar direito dos metadados: reconhecer a música, achar o álbum certo e a capa certa, sem aquela trabalheira manual de sempre.
 
 ## O que faz
 

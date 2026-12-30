@@ -2,10 +2,10 @@
 title: Confeita
 slug: confeita
 stack: [laravel, livewire, sqlite]
-description: Sistema web para confeitaria caseira em Laravel e Livewire: encomendas, ficha técnica de custos, estoque, Pix local e cardápio em PDF.
+description: Sistema de confeitaria caseira que fiz pra minha mãe. Ela usa no celular pra controlar encomendas, custos e o cardápio.
 ---
 
-O Confeita é um sistema interno auto-hospedado e de código aberto (MIT) para gestão de confeitaria caseira, pensado primeiro para telas de celular (`360–430px`) em modo PWA e também para desktop. Trabalha com conta única, sem cadastro público, e gera mensagens prontas para abrir direto no WhatsApp (`wa.me`).
+Minha mãe faz confeitaria em casa e controlava tudo num caderno e no WhatsApp. Fiz o Confeita pra ela: encomendas e agenda, custo das receitas com preço dos insumos, estoque, clientes, cardápio em PDF pra mandar no WhatsApp e rifa com Pix. É Laravel com Livewire, pensado primeiro pro celular, auto-hospedado e de código aberto (MIT). Ela já usa no dia a dia, então qualquer mudança tem que respeitar quem tá do outro lado da tela.
 
 ## Módulos principais
 

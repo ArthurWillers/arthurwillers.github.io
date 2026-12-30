@@ -2,10 +2,10 @@
 title: Aurelius
 slug: aurelius
 stack: [nodejs, markdown]
-description: Gerador de documentação estática em Node.js com busca local, dois idiomas, diagramas e exportação em Markdown.
+description: Gerador de site de documentação em Node.js. Markdown vira site com busca, e cada página também sai em formato fácil de ler por outras ferramentas.
 ---
 
-O Aurelius é um gerador de sites estáticos de documentação em Node.js. Ele transforma arquivos Markdown e fontes de diagramas em um site acessível, sem banco de dados nem servidor em execução em produção. Está na versão `1.2.4`.
+Fiz o Aurelius porque eu queria documentação que fosse boa de ler no navegador e simples de manter em Markdown. Ele gera o site estático com busca, RSS, `llms.txt` e a versão `.md` de cada página, tem suporte a dois idiomas e regras próprias pra tipos de documento. Tá na versão `1.2.4` e eu uso nos meus outros projetos.
 
 ## Recursos principais
 
