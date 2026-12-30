@@ -10,7 +10,7 @@ Antes da graduação, fiz o Técnico em Informática no próprio IFFar (2023–2
 
 ## Projetos
 
-Mantenho o [Confeita](/projetos/confeita/), o [James](/projetos/james/), o [Aurelius](/projetos/aurelius/), o [JamesHerdr](/projetos/jamesherdr/), o [Chevelle](/projetos/chevelle/) e este [Site pessoal](/projetos/site-pessoal/), além da participação no [SGE](/projetos/sge/). A lista completa está em [Projetos](/projetos/).
+Mantenho o [James](/projetos/james/), o [Chevelle](/projetos/chevelle/), o [Confeita](/projetos/confeita/), o [Aurelius](/projetos/aurelius/), o [JamesHerdr](/projetos/jamesherdr/) e este [Site pessoal](/projetos/site-pessoal/), além da participação no [SGE](/projetos/sge/). A lista completa está em [Projetos](/projetos/).
 
 ## Contato
 
