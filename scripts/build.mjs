@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "../site.config.mjs";
 import { bulkIcon } from "./icons.mjs";
-import { calculateReadingTime, escapeAttr, escapeHtml, extractHeadings, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
+import { calculateReadingTime, escapeAttr, escapeHtml, extractHeadings, parseFrontmatter, renderInline, renderMarkdown, slugify } from "./markdown.mjs";
 import {
   formatDateLong,
   formatDateShort,
@@ -212,6 +212,46 @@ function relatedPostsFor(post, allPosts) {
     .slice(0, 3);
 }
 
+const TLDR_EXT_ICON = bulkIcon("external", { size: 14, className: "icon-external" });
+
+function renderTldr(post) {
+  const articleUrl = `${site.url}${post.route}`;
+  const mdUrl = `${articleUrl}index.md`;
+  const prompt = [
+    `Leia o artigo completo em ${articleUrl} (versão em Markdown puro disponível em ${mdUrl}).`,
+    "",
+    "Depois de ler o conteúdo real do artigo, faça o seguinte:",
+    "1) Resuma os pontos principais e a conclusão.",
+    "2) Diga que detalhes técnicos ou exemplos o leitor perde se não ler o texto inteiro.",
+    "3) Sugira uma boa pergunta de continuação que eu possa fazer aqui sobre o assunto.",
+  ].join("\n");
+  const q = encodeURIComponent(prompt);
+  const providers = [
+    { name: "Claude", href: `https://claude.ai/new?q=${q}` },
+    { name: "ChatGPT", href: `https://chatgpt.com/?q=${q}` },
+    { name: "Grok", href: `https://grok.com/?q=${q}` },
+  ];
+  const links = providers
+    .map((p) => `<a class="ext-link" href="${escapeAttr(p.href)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(p.name)}${TLDR_EXT_ICON}</span></a>`)
+    .join('<span aria-hidden="true">·</span>');
+
+  const raw = String(post.tldr || "").trim();
+  const manual = raw
+    ? (() => {
+        const items = raw.split(/\s*;\s*/).filter(Boolean);
+        return items.length > 1
+          ? `<ul>${items.map((item) => `<li>${renderInline(item)}</li>`).join("")}</ul>`
+          : `<p>${renderInline(raw)}</p>`;
+      })()
+    : "";
+
+  return `<aside class="post-tldr" aria-label="TL;DR">
+  <p class="eyebrow">TL;DR</p>
+  ${manual}
+  <p class="post-tldr__ai"><span>Sem tempo para ler agora? Resuma no</span> ${links}</p>
+</aside>`;
+}
+
 function postBody(post, newer, older, allPosts = []) {
   const { words, minutes } = calculateReadingTime(post.body);
   const renderedHtml = renderMarkdown(post.body);
@@ -248,6 +288,7 @@ function postBody(post, newer, older, allPosts = []) {
       ${renderTags(post.tags)}
       <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time><span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
     </header>
+    ${renderTldr(post)}
     <div class="${contentClass(post)}">${renderedHtml}</div>
     <div class="article-after">${nav}${relatedHtml}</div>
   </article>
@@ -447,7 +488,7 @@ async function build() {
 
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i];
-    const md = await writeMarkdownCopy(post.route, post.title, [post.description, `Publicado em ${post.date}`, post.tags.length && `Tags: ${post.tags.join(", ")}`], post.body);
+    const md = await writeMarkdownCopy(post.route, post.title, [post.description, post.tldr && `TL;DR: ${post.tldr}`, `Publicado em ${post.date}`, post.tags.length && `Tags: ${post.tags.join(", ")}`], post.body);
     const ogImage = await writeOgImage(`post-${post.slug}`, { title: post.title, subtitle: post.description, kind: formatDateLong(post.date) });
     await writeRoute(post.route, renderLayout({
       title: post.title,

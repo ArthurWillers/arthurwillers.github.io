@@ -33,7 +33,8 @@ Texto em Markdown.
 ```
 
 - Obrigatórios: `title`, `date` (`AAAA-MM-DD`) e `description`.
-- Opcionais: `slug` (padrão: nome do arquivo sem a data), `tags`, `draft`, `justify`.
+- Opcionais: `slug` (padrão: nome do arquivo sem a data), `tags`, `draft`, `justify`, `tldr`.
+- `tldr`: opcional no frontmatter para exibir um resumo manual acima dos links automáticos de `TL;DR` (que abrem o artigo direto no Claude, ChatGPT ou Grok com prompt pronto). Use texto corrido ou separe vários pontos com `;`.
 - `draft: true` não publica: fica fora do HTML, arquivo, tags, RSS, sitemap e `llms.txt`. Para ver localmente use `npm run preview`.
 - Imagens ficam em `static/images/`. Uma imagem sozinha na linha vira figura com legenda: `![alt](/images/foto.png "Legenda")`.
 - A URL do post é `/blog/AAAA/MM/slug/`. Depois de publicado, não mude `date` nem `slug`.
