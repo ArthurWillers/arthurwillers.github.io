@@ -107,11 +107,10 @@ async function writeMarkdownCopy(route, title, meta, body) {
 
 function renderRow(post) {
   const searchBlob = `${post.title} ${post.description || ""} ${post.tags.join(" ")} ${post.date}`.toLowerCase();
-  const vt = `post-title-${slugify(post.slug)}`;
   return `<li class="index-row" data-search="${escapeAttr(searchBlob)}">
   <time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateShort(post.date))}</time>
   <div class="index-row__body">
-    <h3><a href="${escapeAttr(post.route)}" style="view-transition-name:${vt}">${escapeHtml(post.title)}</a></h3>
+    <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a></h3>
     ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
     ${renderTags(post.tags)}
   </div>
@@ -257,7 +256,6 @@ function postBody(post, newer, older, allPosts = []) {
   const renderedHtml = renderMarkdown(post.body);
   const headings = extractHeadings(renderedHtml);
   const isLong = words >= 400 && headings.length >= 3;
-  const vt = `post-title-${slugify(post.slug)}`;
   const tocHtml = isLong
     ? `<aside class="post-toc" aria-label="Sumário"><p class="post-toc__title">Neste artigo</p><ol>${headings
         .map((h) => `<li class="post-toc__l${h.level}"><a href="#${escapeAttr(h.id)}">${escapeHtml(h.text)}</a></li>`)
@@ -284,7 +282,7 @@ function postBody(post, newer, older, allPosts = []) {
   return `${longUi}<div class="article-page${isLong ? " article-page--long" : ""}">
   <article class="article">
     <header class="article-header">
-      <h1 style="view-transition-name:${vt}">${escapeHtml(post.title)}</h1>
+      <h1>${escapeHtml(post.title)}</h1>
       ${renderTags(post.tags)}
       <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time><span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
     </header>
