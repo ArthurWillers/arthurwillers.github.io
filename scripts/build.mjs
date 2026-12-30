@@ -749,19 +749,35 @@ async function build() {
   await writeFile(path.join(distDir, "robots.txt"), robotsTxt(), "utf8");
   await writeFile(path.join(distDir, "llms.txt"), renderLlms(pages, projects, published), "utf8");
   await writeFile(path.join(distDir, "llms-full.txt"), renderLlmsFull(pages, projects, published), "utf8");
+  const searchEntries = [
+    ...posts.map((p) => ({
+      title: p.title,
+      description: p.description,
+      route: p.route,
+      kind: p.draft ? "Rascunho" : "Artigo",
+      date: p.date,
+      tags: p.tags,
+    })),
+    ...sortProjects(projects).map((p) => ({
+      title: p.title,
+      description: p.description,
+      route: p.route,
+      kind: "Projeto",
+      date: "",
+      tags: [],
+    })),
+    ...pages.map((p) => ({
+      title: p.slug === "inicio" ? "Início" : p.title,
+      description: p.description,
+      route: p.route,
+      kind: "Página",
+      date: "",
+      tags: [],
+    })),
+  ];
   await writeFile(
     path.join(distDir, "search-index.json"),
-    JSON.stringify(
-      published.map((p) => ({
-        title: p.title,
-        description: p.description,
-        route: p.route,
-        date: p.date,
-        tags: p.tags,
-      })),
-      null,
-      2,
-    ) + "\n",
+    JSON.stringify(searchEntries, null, 2) + "\n",
     "utf8",
   );
 

@@ -120,11 +120,11 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" hr
     <a class="wordmark" href="/">${LOGO}<span>${escapeHtml(site.title)}</span></a>
     <div class="site-header__links" id="site-links">${nav}</div>
     <div class="site-header__actions">
-      <form class="header-search" action="https://duckduckgo.com/" method="get" role="search" data-site="${escapeAttr(site.host)}">
+      <form class="header-search" action="/arquivo/" method="get" role="search" data-local-search>
         ${ICONS.search}
-        <input type="search" name="q" spellcheck="false" autocomplete="off" aria-label="Buscar no site (DuckDuckGo)" placeholder="Buscar no site…">
-        <input type="hidden" name="sites" value="${escapeAttr(site.host)}">
+        <input type="search" name="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" spellcheck="false" autocomplete="off" aria-label="Buscar no site" placeholder="Buscar no site…">
         <kbd>/</kbd>
+        <ul id="search-results" class="search-dropdown" role="listbox" aria-live="polite" hidden></ul>
       </form>
       <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema">
         <span class="theme-icon theme-icon--light">${ICONS.moon}</span><span class="theme-icon theme-icon--dark">${ICONS.sun}</span>

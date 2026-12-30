@@ -81,7 +81,7 @@ Todo push na `main` roda `.github/workflows/pages.yml`: `npm run check`, `npm ru
 
 - Páginas HTML: início (posts recentes por mês), `/arquivo/`, `/tags/`, `/tags/<tag>/`, posts, `/sobre/`, `/projetos/` (e `/projetos/<slug>/` se existir) e `404.html`.
 - Para leitura por máquinas/LLMs: cada página tem uma cópia em Markdown puro no mesmo caminho (`/sobre/index.md`, `/blog/.../index.md`), além de `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml` e `/rss.xml`.
-- Busca: campo no cabeçalho que abre o DuckDuckGo restrito ao site (atalho `/`).
+- Busca: campo 100% local no cabeçalho consumindo `/search-index.json` (atalho `/`, navegação por teclado e fallback para `/arquivo/?q=...`).
 
 ## Estrutura
 
