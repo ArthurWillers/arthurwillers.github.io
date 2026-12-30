@@ -128,4 +128,34 @@
       }
     });
   }
+
+  // Filtro instantâneo no /arquivo/
+  var filterInput = document.querySelector("[data-archive-filter]");
+  if (filterInput) {
+    var listRoot = document.querySelector("[data-archive-list]");
+    var statusEl = document.querySelector("[data-archive-status]");
+    var emptyEl = document.querySelector("[data-archive-empty]");
+    var norm = function (s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    };
+    filterInput.addEventListener("input", function () {
+      if (!listRoot) return;
+      var q = norm(filterInput.value.trim());
+      var months = listRoot.querySelectorAll(".index-month");
+      var shown = 0;
+      for (var m = 0; m < months.length; m++) {
+        var rows = months[m].querySelectorAll(".index-row");
+        var monthShown = 0;
+        for (var r = 0; r < rows.length; r++) {
+          var hay = norm(rows[r].getAttribute("data-search"));
+          var ok = !q || hay.indexOf(q) !== -1;
+          rows[r].hidden = !ok;
+          if (ok) { shown++; monthShown++; }
+        }
+        months[m].hidden = monthShown === 0;
+      }
+      if (emptyEl) emptyEl.hidden = shown > 0;
+      if (statusEl) statusEl.textContent = q ? (shown + (shown === 1 ? " resultado" : " resultados")) : "";
+    });
+  }
 })();

@@ -106,7 +106,8 @@ async function writeMarkdownCopy(route, title, meta, body) {
 // ---------- Blocos de listagem (estilo arquivo por mês) ----------
 
 function renderRow(post) {
-  return `<li class="index-row">
+  const searchBlob = `${post.title} ${post.description || ""} ${post.tags.join(" ")} ${post.date}`.toLowerCase();
+  return `<li class="index-row" data-search="${escapeAttr(searchBlob)}">
   <time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateShort(post.date))}</time>
   <div class="index-row__body">
     <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a></h3>
@@ -146,9 +147,13 @@ function homeBody(page, posts) {
 }
 
 function archiveBody(posts) {
+  const filter = `<div class="archive-filter">
+    <input type="search" class="archive-filter__input" data-archive-filter aria-label="Filtrar artigos no arquivo" placeholder="Filtrar por título, tag ou assunto…" autocomplete="off" spellcheck="false">
+    <span class="archive-filter__status" data-archive-status aria-live="polite"></span>
+  </div>`;
   return `<div class="shell listing">
   <header class="listing-header"><h1>Arquivo</h1><p>${posts.length} ${posts.length === 1 ? "artigo publicado" : "artigos publicados"}, do mais recente para o mais antigo.</p></header>
-  ${posts.length ? renderMonthGroups(posts) : emptyBox("Nenhum artigo publicado ainda.")}
+  ${posts.length ? `${filter}<div data-archive-list>${renderMonthGroups(posts)}</div><div class="empty-box" data-archive-empty hidden>Nenhum artigo corresponde ao filtro.</div>` : emptyBox("Nenhum artigo publicado ainda.")}
 </div>`;
 }
 
@@ -413,6 +418,21 @@ async function build() {
   await writeFile(path.join(distDir, "robots.txt"), robotsTxt(), "utf8");
   await writeFile(path.join(distDir, "llms.txt"), renderLlms(pages, projects, published), "utf8");
   await writeFile(path.join(distDir, "llms-full.txt"), renderLlmsFull(pages, projects, published), "utf8");
+  await writeFile(
+    path.join(distDir, "search-index.json"),
+    JSON.stringify(
+      published.map((p) => ({
+        title: p.title,
+        description: p.description,
+        route: p.route,
+        date: p.date,
+        tags: p.tags,
+      })),
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
 
   console.log(`Build concluído: ${pages.length} página(s), ${projects.length} projeto(s), ${published.length} artigo(s) publicado(s), ${allPosts.length - published.length} rascunho(s)${includeDrafts ? " (incluídos no preview)" : " ignorado(s)"}.`);
 }

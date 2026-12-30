@@ -319,6 +319,22 @@ html.dark .theme-icon--dark { display: inline-flex; }
   background: var(--surface); color: var(--ink-muted);
   padding: 1.5rem 1rem; font: 0.75rem/1.5 var(--mono); text-align: center;
 }
+.empty-box[hidden] { display: none; }
+
+.archive-filter {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  margin: 0 0 1.5rem;
+}
+.archive-filter__input {
+  width: min(100%, 26rem); height: 2.25rem;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink);
+  padding: 0.4rem 0.75rem; font: 0.82rem/1.2 var(--sans);
+  transition: border-color 160ms ease;
+}
+.archive-filter__input:hover,
+.archive-filter__input:focus { border-color: var(--secondary); }
+.archive-filter__status { color: var(--ink-muted); font: 0.72rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 
 .archive-link {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
