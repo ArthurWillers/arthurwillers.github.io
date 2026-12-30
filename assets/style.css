@@ -1027,6 +1027,9 @@ html.dark .theme-icon--dark { display: inline-flex; }
 }
 
 @media (max-width: 48rem) {
+  .section-header { flex-wrap: wrap; row-gap: 0.6rem; }
+  .section-header__right { width: 100%; justify-content: space-between; }
+  .section-header__link { white-space: nowrap; }
   .index-row { grid-template-columns: 1fr 1.25rem; gap: 0.35rem 0.75rem; }
   .index-row > time,
   .index-row > .index-row__meta { grid-column: 1 / -1; }
@@ -1050,6 +1053,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
   .index-row > time,
   .index-row > .index-row__meta { display: block; margin-bottom: 0.35rem; }
   .index-row > .post-tags { margin-top: 0.55rem; }
+  .index-row__arrow { display: none; }
   .archive-link { align-items: flex-start; flex-direction: column; }
   .next-post { grid-template-columns: 1fr; }
   .next-post__next { grid-column: 1; }
