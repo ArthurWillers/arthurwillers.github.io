@@ -14,8 +14,8 @@ const PATHS = {
   // Tema claro (disco solar sólido + 8 raios simétricos em segunda opacidade)
   sun: `<path d="M19.80 12.00L21.60 12.00M17.52 17.52L18.79 18.79M12.00 19.80L12.00 21.60M6.48 17.52L5.21 18.79M4.20 12.00L2.40 12.00M6.48 6.48L5.21 5.21M12.00 4.20L12.00 2.40M17.52 6.48L18.79 5.21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.42"/><circle cx="12" cy="12" r="5" fill="currentColor"/>`,
 
-  // Menu mobile (badge quadrado padronizado + 3 barras centradas)
-  menu: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><rect x="6.5" y="7.1" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="10.95" width="8.2" height="2.1" rx="1.05" fill="currentColor" opacity="0.62"/><rect x="6.5" y="14.8" width="11" height="2.1" rx="1.05" fill="currentColor"/>`,
+  // Menu mobile (badge quadrado padronizado + 3 barras iguais e centradas)
+  menu: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><rect x="6.5" y="7.1" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="10.95" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="14.8" width="11" height="2.1" rx="1.05" fill="currentColor"/>`,
 
   // Controles de carrossel e navegação
   chevronLeft: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M13.75 7.5 9.25 12l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
