@@ -11,8 +11,8 @@ const PATHS = {
   // Tema escuro (lua crescente por interseção exata de círculos r=8.5 e r=7 + estrela de 4 pontas)
   moon: `<path d="M17.2 4.4Q17.2 7 19.8 7Q17.2 7 17.2 9.6Q17.2 7 14.6 7Q17.2 7 17.2 4.4Z" fill="currentColor" opacity="0.42"/><path d="M10.69 3.60A8.5 8.5 0 1 0 20.40 13.31A7 7 0 0 1 10.69 3.60Z" fill="currentColor"/>`,
 
-  // Tema claro (disco solar sólido + 8 raios simétricos em segunda opacidade)
-  sun: `<path d="M19.80 12.00L21.60 12.00M17.52 17.52L18.79 18.79M12.00 19.80L12.00 21.60M6.48 17.52L5.21 18.79M4.20 12.00L2.40 12.00M6.48 6.48L5.21 5.21M12.00 4.20L12.00 2.40M17.52 6.48L18.79 5.21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.42"/><circle cx="12" cy="12" r="5" fill="currentColor"/>`,
+  // Tema claro (disco solar sólido + 8 raios simétricos dentro da área viva 2..22)
+  sun: `<path d="M19.40 12.00L20.90 12.00M17.23 17.23L18.29 18.29M12.00 19.40L12.00 20.90M6.77 17.23L5.71 18.29M4.60 12.00L3.10 12.00M6.77 6.77L5.71 5.71M12.00 4.60L12.00 3.10M17.23 6.77L18.29 5.71" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.42"/><circle cx="12" cy="12" r="4.8" fill="currentColor"/>`,
 
   // Menu mobile (badge quadrado padronizado + 3 barras iguais e centradas)
   menu: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><rect x="6.5" y="7.1" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="10.95" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="14.8" width="11" height="2.1" rx="1.05" fill="currentColor"/>`,
