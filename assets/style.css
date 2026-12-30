@@ -439,6 +439,18 @@ html.dark .theme-icon--dark { display: inline-flex; }
 }
 .index-row__body { min-width: 0; }
 .index-row__body h3 { margin: 0; font: 500 1.32rem/1.28 var(--serif); letter-spacing: -0.01em; }
+.draft-badge {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0.12rem 0.38rem;
+  border: 1px solid var(--secondary);
+  border-radius: 2px;
+  color: var(--secondary);
+  font: 500 0.62rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
 .index-row__body h3 a { color: var(--ink); text-decoration: none; transition: color 160ms ease; }
 .index-row__body h3 a:hover,
 .index-row__body h3 a:focus-visible { color: var(--secondary); }

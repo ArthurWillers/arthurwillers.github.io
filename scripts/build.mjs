@@ -107,10 +107,11 @@ async function writeMarkdownCopy(route, title, meta, body) {
 
 function renderRow(post) {
   const searchBlob = `${post.title} ${post.description || ""} ${post.tags.join(" ")} ${post.date}`.toLowerCase();
+  const draftBadge = post.draft ? `<span class="draft-badge">rascunho</span>` : "";
   return `<li class="index-row" data-search="${escapeAttr(searchBlob)}">
   <time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateShort(post.date))}</time>
   <div class="index-row__body">
-    <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a></h3>
+    <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a>${draftBadge}</h3>
     ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
   </div>
   ${renderTags(post.tags, "index-row__tags")}
