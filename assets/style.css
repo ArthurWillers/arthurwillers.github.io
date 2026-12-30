@@ -139,9 +139,7 @@ a { color: var(--primary); }
   position: sticky; top: 0; z-index: 40;
   width: 100%;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--paper);
 }
 
 .site-header__inner {
