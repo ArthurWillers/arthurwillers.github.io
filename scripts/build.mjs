@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "../site.config.mjs";
 import { bulkIcon } from "./icons.mjs";
-import { escapeAttr, escapeHtml, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
+import { calculateReadingTime, escapeAttr, escapeHtml, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
 import {
   formatDateLong,
   formatDateShort,
@@ -191,7 +191,25 @@ function staticPageBody(page) {
 </div>`;
 }
 
-function postBody(post, newer, older) {
+function relatedPostsFor(post, allPosts) {
+  if (!post.tags.length) return [];
+  const tags = new Set(post.tags.map(slugify));
+  return allPosts
+    .filter((other) => other.route !== post.route && other.tags.some((t) => tags.has(slugify(t))))
+    .slice(0, 3);
+}
+
+function postBody(post, newer, older, allPosts = []) {
+  const { minutes } = calculateReadingTime(post.body);
+  const related = relatedPostsFor(post, allPosts);
+  const relatedHtml = related.length
+    ? `<section class="related-posts" aria-labelledby="relacionados">
+  <h2 id="relacionados" class="related-posts__title">Mais sobre o mesmo assunto</h2>
+  <ul class="related-posts__list">${related
+    .map((p) => `<li><time datetime="${escapeAttr(p.date)}">${escapeHtml(formatDateShort(p.date))}</time><a href="${escapeAttr(p.route)}">${escapeHtml(p.title)}</a></li>`)
+    .join("")}</ul>
+</section>`
+    : "";
   const nav = newer || older
     ? `<nav class="next-post" aria-label="Navegação cronológica">
   ${older ? `<a href="${escapeAttr(older.route)}"><small>${NAV_PREV_ICON}<span>Anterior</span></small><span>${escapeHtml(older.title)}</span></a>` : ""}
@@ -203,10 +221,10 @@ function postBody(post, newer, older) {
     <header class="article-header">
       <h1>${escapeHtml(post.title)}</h1>
       ${renderTags(post.tags)}
-      <div class="article-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time>${post.draft ? "<span>· rascunho</span>" : ""}</div>
+      <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time><span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
     </header>
     <div class="${contentClass(post)}">${renderMarkdown(post.body)}</div>
-    <div class="article-after">${nav}</div>
+    <div class="article-after">${nav}${relatedHtml}</div>
   </article>
 </div>`;
 }
@@ -356,7 +374,7 @@ async function build() {
       title: post.title,
       description: post.description,
       path: post.route,
-      body: postBody(post, posts[i - 1], posts[i + 1]),
+      body: postBody(post, posts[i - 1], posts[i + 1], posts),
       ogType: "article",
       publishedDate: post.date,
       markdownPath: md,

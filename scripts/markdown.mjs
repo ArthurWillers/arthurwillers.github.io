@@ -67,6 +67,15 @@ export function parseFrontmatter(raw, filePath = "") {
   return { data, body, raw: normalized };
 }
 
+export function calculateReadingTime(markdown, wordsPerMinute = 200) {
+  const prose = stripFencedCode(markdown)
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_~#>|]/g, " ");
+  const words = prose.trim().split(/\s+/).filter(Boolean).length;
+  return { words, minutes: Math.max(1, Math.ceil(words / wordsPerMinute)) };
+}
+
 export function stripFencedCode(markdown) {
   let fenced = false;
   return String(markdown ?? "")
