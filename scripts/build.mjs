@@ -149,9 +149,9 @@ function sortProjects(projects) {
   });
 }
 
-function renderProjectsGrid(projects, compact = false) {
+function renderProjectsGrid(projects) {
   const list = sortProjects(projects);
-  return `<ul class="projects-grid${compact ? " projects-grid--compact" : ""}">${list
+  return `<ul class="projects-grid">${list
     .map((p) => `<li class="project-card">
   <h3><a href="${escapeAttr(p.route)}">${escapeHtml(p.title)}</a></h3>
   <p>${escapeHtml(p.description)}</p>
@@ -160,7 +160,7 @@ function renderProjectsGrid(projects, compact = false) {
     .join("")}</ul>`;
 }
 
-function homeBody(page, posts, projects = []) {
+function homeBody(page, posts) {
   const recent = posts.slice(0, 10);
   const toggle = recent.length
     ? `<div class="view-toggle" role="group" aria-label="Modo de visualização">
@@ -185,13 +185,6 @@ function homeBody(page, posts, projects = []) {
     ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Nenhum artigo publicado ainda.")}
     <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
   </section>
-  ${projects.length ? `<section class="home-projects" aria-labelledby="home-projetos">
-    <div class="section-header">
-      <h2 id="home-projetos">Projetos</h2>
-      <a class="section-header__link" href="/projetos/">Ver todos <span class="archive-arrow" aria-hidden="true">→</span></a>
-    </div>
-    ${renderProjectsGrid(projects, true)}
-  </section>` : ""}
 </div>`;
 }
 
@@ -204,7 +197,7 @@ function projectsIndexBody(page, projects, mdPath) {
     <div class="listing-intro">${renderMarkdown(intro)}</div>
     ${renderCopyMarkdownAction(mdPath)}
   </header>
-  ${renderProjectsGrid(projects, false)}
+  ${renderProjectsGrid(projects)}
 </div>`;
 }
 
@@ -591,7 +584,7 @@ async function build() {
       description: page.description,
       path: page.route,
       body: isHome
-        ? homeBody(page, posts, projects)
+        ? homeBody(page, posts)
         : isProjectsIndex
           ? projectsIndexBody(page, projects, md)
           : staticPageBody(page, "", md),

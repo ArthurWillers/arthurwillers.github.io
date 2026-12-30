@@ -390,8 +390,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
 [data-posts-view="grid"] .index-row__tags { justify-content: flex-start; margin-top: auto; padding-top: 0.35rem; }
 [data-posts-view="grid"] .index-row__arrow { display: none; }
 
-/* Grade de projetos (Home 3 col / Projetos 2 col) */
-.home-projects { margin-top: 3.25rem; }
+/* Grade de projetos em /projetos/ (2 colunas no desktop, 1 no mobile) */
 .projects-grid {
   list-style: none;
   margin: 0;
@@ -401,10 +400,6 @@ html.dark .theme-icon--dark { display: inline-flex; }
   gap: 1.5rem 2.25rem;
   border-top: 1px solid var(--border);
   padding-top: 1.5rem;
-}
-.projects-grid--compact {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem 1.75rem;
 }
 .project-card {
   display: flex;
@@ -920,7 +915,6 @@ html.dark .theme-icon--dark { display: inline-flex; }
   .site-header__links a { min-height: 2.75rem; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
   .site-header__links a[aria-current="page"] { border-bottom-color: var(--border); font-weight: 600; }
   .taxonomy-grid,
-  .projects-grid--compact,
   [data-posts-view="grid"] .index-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -935,7 +929,6 @@ html.dark .theme-icon--dark { display: inline-flex; }
   .index-row > time { grid-column: 1 / -1; }
   .index-row__tags { grid-column: 1 / -1; justify-content: flex-start; }
   .projects-grid,
-  .projects-grid--compact,
   [data-posts-view="grid"] .index-group { grid-template-columns: minmax(0, 1fr); }
   .section-header h2 { font-size: 1.55rem; }
   .taxonomy-grid { grid-template-columns: minmax(0, 1fr); }
