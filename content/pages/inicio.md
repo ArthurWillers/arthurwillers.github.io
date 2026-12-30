@@ -1,9 +1,7 @@
 ---
 title: Início
 slug: inicio
-description: Blog e notas de Arthur Willers sobre desenvolvimento, Laravel e PHP.
+description: Notas técnicas e projetos de Arthur Willers — estudante de Ciência da Computação focado em Laravel e PHP.
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-
-Ut enim ad minim veniam, quis nostrud exercitation ullamco. [Sobre](/sobre/) · [Projetos](/projetos/)
+Sou Arthur Willers, estudante de Ciência da Computação no IFFar Campus Frederico Westphalen. Construo ferramentas em Laravel e PHP para uso real — do controle financeiro pessoal a pequenos sistemas de rotina. Aqui reúno notas técnicas, projetos e o registro do que venho aprendendo. [Sobre](/sobre/) · [Projetos](/projetos/)

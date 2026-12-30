@@ -1,15 +1,20 @@
 ---
 title: Sobre
 slug: sobre
-description: Quem escreve este blog.
+description: Sobre Arthur Willers — formação, ferramentas usadas no dia a dia, projetos e contato.
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet.
+Moro em Três Passos, RS, e curso Bacharelado em Ciência da Computação no Instituto Federal Farroupilha (IFFar), Campus Frederico Westphalen. Antes da graduação, fiz o Técnico em Informática no próprio IFFar (2023–2025), estagiei na Prefeitura de Santo Augusto e fui bolsista de extensão no SGE entre junho de 2025 e dezembro de 2026.
 
-Curabitur blandit tempus porttitor. Nullam quis risus eget urna mollis ornare vel eu leo. Donec ullamcorper nulla non metus auctor fringilla.
+## No dia a dia
 
-## Links
+- **Laravel, PHP e Livewire** (meu foco principal)
+- **HTML, CSS e JavaScript puro** quando a interface pede algo leve
+- **Linux e terminal** para desenvolvimento e auto-hospedagem
 
-- [GitHub](https://github.com/ArthurWillers)
-- [LinkedIn](https://www.linkedin.com/in/arthurwillers)
-- [X (@ArthurWillers14)](https://x.com/ArthurWillers14)
+Os projetos que mantenho — [James](/projetos/james/), [Confeita](/projetos/confeita/), [Aurelius](/projetos/aurelius/), [JamesHerdr](/projetos/jamesherdr/) e o histórico no [SGE](/projetos/sge/) — estão descritos com o estado real de cada um na página de [Projetos](/projetos/).
+
+## Contato
+
+<!-- no-justify -->
+[GitHub](https://github.com/ArthurWillers) · [LinkedIn](https://www.linkedin.com/in/arthurwillers) · [X (@ArthurWillers14)](https://x.com/ArthurWillers14)
