@@ -293,8 +293,9 @@ export function renderMarkdown(markdown) {
       i++; // consome fechamento
       const codeText = codeLines.join("\n");
       const langClass = lang ? ` class="language-${escapeAttr(lang)}"` : "";
-      const label = lang ? `<span class="code-lang">${escapeHtml(lang)}</span>` : "";
-      blocks.push(`<pre>${label}<code${langClass}>${highlightCode(codeText, lang)}</code></pre>`);
+      const label = `<span class="code-lang">${escapeHtml(lang || "texto")}</span>`;
+      const copyBtn = `<button type="button" class="code-copy" data-copy-code aria-label="Copiar código">Copiar</button>`;
+      blocks.push(`<div class="code-block"><div class="code-block__head">${label}${copyBtn}</div><pre><code${langClass}>${highlightCode(codeText, lang)}</code></pre></div>`);
       continue;
     }
 

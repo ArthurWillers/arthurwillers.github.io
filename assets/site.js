@@ -95,4 +95,37 @@
       }, { passive: true });
     })(carousels[i]);
   }
+
+  // Copiar bloco de código
+  var copyBtns = document.querySelectorAll("[data-copy-code]");
+  for (var c = 0; c < copyBtns.length; c++) {
+    copyBtns[c].addEventListener("click", function () {
+      var btn = this;
+      var block = btn.closest(".code-block");
+      var code = block && block.querySelector("pre code");
+      if (!code) return;
+      var text = code.textContent || "";
+      function done() {
+        btn.textContent = "Copiado";
+        btn.classList.add("is-copied");
+        window.clearTimeout(btn._t);
+        btn._t = window.setTimeout(function () {
+          btn.textContent = "Copiar";
+          btn.classList.remove("is-copied");
+        }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  }
 })();
