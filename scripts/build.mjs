@@ -145,8 +145,7 @@ function homeBody(page, posts) {
     <h1>${escapeHtml(site.title)}</h1>
     <div class="intro__copy">${renderMarkdown(page.body)}</div>
   </section>
-  <p class="eyebrow">Artigos recentes</p>
-  <div class="section-header"><h2>Escrita</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
+  <div class="section-header"><h2>Artigos recentes</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
   ${recent.length ? `<ul class="index-group">${recent.map(renderRow).join("")}</ul>` : emptyBox("Nenhum artigo publicado ainda.")}
   <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
 </div>`;
