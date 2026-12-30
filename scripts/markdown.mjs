@@ -67,6 +67,15 @@ export function parseFrontmatter(raw, filePath = "") {
   return { data, body, raw: normalized };
 }
 
+export function extractHeadings(html) {
+  const headings = [];
+  for (const m of String(html || "").matchAll(/<h([23])\s+id="([^"]+)">([\s\S]*?)<\/h\1>/g)) {
+    const text = m[3].replace(/<[^>]+>/g, "").trim();
+    if (text) headings.push({ level: Number(m[1]), id: m[2], text });
+  }
+  return headings;
+}
+
 export function calculateReadingTime(markdown, wordsPerMinute = 200) {
   const prose = stripFencedCode(markdown)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")

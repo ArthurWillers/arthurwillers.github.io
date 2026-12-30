@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "../site.config.mjs";
 import { bulkIcon } from "./icons.mjs";
-import { calculateReadingTime, escapeAttr, escapeHtml, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
+import { calculateReadingTime, escapeAttr, escapeHtml, extractHeadings, parseFrontmatter, renderMarkdown, slugify } from "./markdown.mjs";
 import {
   formatDateLong,
   formatDateShort,
@@ -107,10 +107,11 @@ async function writeMarkdownCopy(route, title, meta, body) {
 
 function renderRow(post) {
   const searchBlob = `${post.title} ${post.description || ""} ${post.tags.join(" ")} ${post.date}`.toLowerCase();
+  const vt = `post-title-${slugify(post.slug)}`;
   return `<li class="index-row" data-search="${escapeAttr(searchBlob)}">
   <time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateShort(post.date))}</time>
   <div class="index-row__body">
-    <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a></h3>
+    <h3><a href="${escapeAttr(post.route)}" style="view-transition-name:${vt}">${escapeHtml(post.title)}</a></h3>
     ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
   </div>
   ${renderTags(post.tags)}
@@ -142,7 +143,7 @@ function homeBody(page, posts) {
   <section class="intro">${renderMarkdown(page.body)}</section>
   <div class="section-header"><h2>Artigos recentes</h2><span class="section-header__meta">${posts.length} ${posts.length === 1 ? "artigo" : "artigos"}</span></div>
   ${recent.length ? renderMonthGroups(recent) : emptyBox("Nenhum artigo publicado ainda.")}
-  <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo →</a></div>
+  <div class="archive-link"><span>Todos os artigos, agrupados por mês.</span><a href="/arquivo/">Arquivo completo <span class="archive-arrow" aria-hidden="true">→</span></a></div>
 </div>`;
 }
 
@@ -205,7 +206,19 @@ function relatedPostsFor(post, allPosts) {
 }
 
 function postBody(post, newer, older, allPosts = []) {
-  const { minutes } = calculateReadingTime(post.body);
+  const { words, minutes } = calculateReadingTime(post.body);
+  const renderedHtml = renderMarkdown(post.body);
+  const headings = extractHeadings(renderedHtml);
+  const isLong = words >= 400 && headings.length >= 3;
+  const vt = `post-title-${slugify(post.slug)}`;
+  const tocHtml = isLong
+    ? `<aside class="post-toc" aria-label="Sumário"><p class="post-toc__title">Neste artigo</p><ol>${headings
+        .map((h) => `<li class="post-toc__l${h.level}"><a href="#${escapeAttr(h.id)}">${escapeHtml(h.text)}</a></li>`)
+        .join("")}</ol></aside>`
+    : "";
+  const longUi = isLong
+    ? `<div class="read-progress" data-read-progress aria-hidden="true"></div><button type="button" class="back-to-top" data-back-to-top hidden aria-label="Voltar ao topo">Topo ↑</button>`
+    : "";
   const related = relatedPostsFor(post, allPosts);
   const relatedHtml = related.length
     ? `<section class="related-posts" aria-labelledby="relacionados">
@@ -221,16 +234,17 @@ function postBody(post, newer, older, allPosts = []) {
   ${newer ? `<a class="next-post__next" href="${escapeAttr(newer.route)}"><small><span>Próximo</span>${NAV_NEXT_ICON}</small><span>${escapeHtml(newer.title)}</span></a>` : ""}
 </nav>`
     : "";
-  return `<div class="article-page">
+  return `${longUi}<div class="article-page${isLong ? " article-page--long" : ""}">
   <article class="article">
     <header class="article-header">
-      <h1>${escapeHtml(post.title)}</h1>
+      <h1 style="view-transition-name:${vt}">${escapeHtml(post.title)}</h1>
       ${renderTags(post.tags)}
       <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time><span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
     </header>
-    <div class="${contentClass(post)}">${renderMarkdown(post.body)}</div>
+    <div class="${contentClass(post)}">${renderedHtml}</div>
     <div class="article-after">${nav}${relatedHtml}</div>
   </article>
+  ${tocHtml}
 </div>`;
 }
 

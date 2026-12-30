@@ -158,4 +158,24 @@
       if (statusEl) statusEl.textContent = q ? (shown + (shown === 1 ? " resultado" : " resultados")) : "";
     });
   }
+
+  // Progresso de leitura e voltar ao topo (posts longos)
+  var progressBar = document.querySelector("[data-read-progress]");
+  var topBtn = document.querySelector("[data-back-to-top]");
+  if (progressBar || topBtn) {
+    var onScroll = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressBar) progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+      if (topBtn) topBtn.hidden = window.scrollY < 400;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    if (topBtn) {
+      topBtn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+    }
+  }
 })();
