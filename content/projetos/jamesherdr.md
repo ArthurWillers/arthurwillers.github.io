@@ -1,7 +1,6 @@
 ---
 title: JamesHerdr
 slug: jamesherdr
-status: em uso
 stack: [go, linux, cli]
 description: CLI em Go (jh), layout e conjunto de módulos pro Herdr com organização por projeto e temas sincronizados com o Omarchy.
 ---

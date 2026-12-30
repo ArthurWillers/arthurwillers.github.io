@@ -1,7 +1,6 @@
 ---
 title: Site pessoal
 slug: site-pessoal
-status: no ar
 stack: [nodejs, html, css]
 description: Gerador estático próprio em Node.js ESM sem dependências npm, feito para este blog e catálogo de projetos.
 ---

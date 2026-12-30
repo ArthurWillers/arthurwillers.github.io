@@ -150,16 +150,13 @@ function renderViewToggle(label = "Modo de visualização") {
 }
 
 function renderProjectRow(project) {
-  const status = project.status || "projeto";
-  const searchBlob = `${project.title} ${project.description || ""} ${(project.stack || []).join(" ")} ${status}`.toLowerCase();
+  const searchBlob = `${project.title} ${project.description || ""} ${(project.stack || []).join(" ")}`.toLowerCase();
   return `<li class="index-row" data-search="${escapeAttr(searchBlob)}">
-  <span class="index-row__meta">${escapeHtml(status)}</span>
   <div class="index-row__body">
     <h3><a href="${escapeAttr(project.route)}">${escapeHtml(project.title)}</a></h3>
     ${project.description ? `<p>${escapeHtml(project.description)}</p>` : ""}
   </div>
   ${renderStack(project.stack, "index-row__tags")}
-  <span class="index-row__arrow" aria-hidden="true">→</span>
 </li>`;
 }
 
@@ -184,13 +181,10 @@ function homeBody(page, posts, projects = []) {
     .map((slug) => projects.find((p) => p.slug === slug))
     .filter(Boolean);
   const featuredSection = featured.length
-    ? `<section class="home-section home-projects" data-view-section="list" data-view-key="view-projects">
+    ? `<section class="home-section home-projects" data-view-section="grid">
     <div class="section-header">
       <h2>Projetos</h2>
-      <div class="section-header__right">
-        <a class="section-header__link" href="/projetos/">Todos os projetos <span class="archive-arrow" aria-hidden="true">→</span></a>
-        ${renderViewToggle("Visualização de projetos")}
-      </div>
+      <a class="section-header__link" href="/projetos/">Todos os projetos <span class="archive-arrow" aria-hidden="true">→</span></a>
     </div>
     <ul class="index-group">${featured.map(renderProjectRow).join("")}</ul>
   </section>`
@@ -224,13 +218,10 @@ function projectsIndexBody(page, projects, mdPath) {
     <div class="listing-intro">${renderMarkdown(intro)}</div>
     ${renderCopyMarkdownAction(mdPath)}
   </header>
-  <section data-view-section="list" data-view-key="view-projects">
-    <div class="list-toolbar">
-      <div class="archive-filter">
-        <input type="search" class="archive-filter__input" data-list-filter aria-label="Filtrar projetos" placeholder="Filtrar por nome, stack ou estado…" autocomplete="off" spellcheck="false">
-        <span class="archive-filter__status" data-filter-status aria-live="polite"></span>
-      </div>
-      ${renderViewToggle("Visualização de projetos")}
+  <section data-view-section="grid">
+    <div class="archive-filter">
+      <input type="search" class="archive-filter__input" data-list-filter aria-label="Filtrar projetos" placeholder="Filtrar por nome ou stack…" autocomplete="off" spellcheck="false">
+      <span class="archive-filter__status" data-filter-status aria-live="polite"></span>
     </div>
     <ul class="index-group" data-filter-list>${ordered.map(renderProjectRow).join("")}</ul>
     <div class="empty-box" data-filter-empty hidden>Nenhum projeto corresponde ao filtro.</div>
@@ -530,15 +521,15 @@ function projectBody(project, prev, next, mdPath = null) {
     : project.updated
       ? `Atualizado em ${formatDateLong(project.updated)}`
       : null;
-  const status = project.status || "projeto";
-  const statusMeta = escapeHtml(status);
-  const updatedMeta = updatedLabel ? `<span aria-hidden="true">·</span><span>${escapeHtml(updatedLabel)}</span>` : "";
+  const metaParts = [
+    updatedLabel ? `<span>${escapeHtml(updatedLabel)}</span>` : "",
+    `<span>${minutes} min de leitura</span>`,
+  ].filter(Boolean).join('<span aria-hidden="true">·</span>');
 
   const leftRailHtml = isLong
     ? `<aside class="post-rail-left" aria-label="Metadados e ações rápidas">
   <div class="rail-block">
     <p class="rail-title">Projeto</p>
-    <p class="rail-meta">${statusMeta}</p>
     ${updatedLabel ? `<p class="rail-meta">${escapeHtml(updatedLabel)}</p>` : ""}
     ${renderGitHistory(history, "post-history--rail")}
     <p class="rail-meta">${minutes} min de leitura</p>
@@ -578,7 +569,7 @@ function projectBody(project, prev, next, mdPath = null) {
       <p class="eyebrow">Projeto</p>
       <h1>${escapeHtml(project.title)}</h1>
       ${renderStack(project.stack)}
-      <div class="article-meta article-meta--mono"><span>${statusMeta}</span>${updatedMeta}<span aria-hidden="true">·</span><span>${minutes} min de leitura</span></div>
+      <div class="article-meta article-meta--mono">${metaParts}</div>
       ${renderCopyMarkdownAction(mdPath)}
     </header>
     <div class="${contentClass(project)}">${renderedHtml}</div>

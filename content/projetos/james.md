@@ -1,7 +1,6 @@
 ---
 title: James
 slug: james
-status: em uso
 stack: [laravel, php, postgresql]
 description: ERP pessoal auto-hospedado e de código aberto (GPL-3.0). Versão 1 em uso diário com finanças, acertos e contatos; versão 2 em planejamento.
 ---

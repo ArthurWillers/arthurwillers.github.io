@@ -1,7 +1,6 @@
 ---
 title: Confeita
 slug: confeita
-status: em uso
 stack: [laravel, livewire, sqlite]
 description: Sistema web para confeitaria caseira em Laravel e Livewire: encomendas, ficha técnica de custos, estoque, Pix local e cardápio em PDF.
 ---

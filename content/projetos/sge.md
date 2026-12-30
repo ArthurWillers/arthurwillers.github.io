@@ -1,7 +1,6 @@
 ---
 title: SGE
 slug: sge
-status: extensão
 stack: [laravel, livewire, postgresql]
 description: Sistema web de gestão de estágios do IFFar, cobrindo solicitações, jornadas, documentos versionados e avaliações.
 ---

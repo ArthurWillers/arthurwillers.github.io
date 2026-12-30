@@ -1,7 +1,6 @@
 ---
 title: Aurelius
 slug: aurelius
-status: v1.2.4
 stack: [nodejs, markdown]
 description: Gerador de documentação estática em Node.js com busca local, dois idiomas, diagramas e exportação em Markdown.
 ---

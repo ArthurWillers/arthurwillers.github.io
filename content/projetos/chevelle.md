@@ -1,7 +1,6 @@
 ---
 title: Chevelle
 slug: chevelle
-status: pausado
 stack: [python, rust, linux]
 description: Programa de terminal no Linux para masterizar e gravar CDs de áudio com ffmpeg e wodim.
 ---
