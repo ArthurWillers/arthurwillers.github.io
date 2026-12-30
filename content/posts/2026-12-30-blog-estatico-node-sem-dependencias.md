@@ -3,7 +3,7 @@ title: Um blog estático em Node.js sem Hugo e sem dependências npm
 date: 2026-12-30
 slug: blog-estatico-node-sem-dependencias
 tags: [nodejs, markdown, blog]
-draft: true
+draft: false
 tldr: O gerador roda só com módulos nativos do Node.js e Prism.js 1.30.0 (MIT) vendored no build, sem dependências npm; Gera HTML, cópias .md, OG em PNG (1200×630), JSON-LD, busca local e histórico do Git; O deploy no GitHub Pages só sobe se o npm run check e a checagem de dist/ passarem.
 description: Como montei o gerador deste site usando apenas módulos nativos do Node.js, validação no build e deploy gratuito no GitHub Pages.
 ---
