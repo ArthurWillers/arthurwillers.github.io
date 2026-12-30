@@ -16,7 +16,6 @@ export const site = {
     { label: "Blog", href: "/" },
     { label: "Arquivo", href: "/arquivo/" },
     { label: "Projetos", href: "/projetos/" },
-    { label: "Agora", href: "/agora/" },
     { label: "Sobre", href: "/sobre/" },
   ],
 };

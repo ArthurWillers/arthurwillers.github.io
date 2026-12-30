@@ -249,10 +249,10 @@ ${entries.map((e) => `  <url><loc>${xml(site.url + e.route)}</loc>${e.lastmod ? 
 }
 
 function renderLlms(pages, projects, posts) {
-  const ordered = ["inicio", "sobre", "projetos", "agora"]
+  const ordered = ["inicio", "sobre", "projetos"]
     .map((s) => pages.find((p) => p.slug === s))
     .filter(Boolean)
-    .concat(pages.filter((p) => !["inicio", "sobre", "projetos", "agora"].includes(p.slug)));
+    .concat(pages.filter((p) => !["inicio", "sobre", "projetos"].includes(p.slug)));
   const publishedProjects = projects.filter((p) => !p.draft);
   return [
     `# ${site.title}`,
