@@ -294,27 +294,37 @@
     });
   }
 
-  // Filtro instantâneo no /arquivo/ (também lê ?q= da URL)
-  var filterInput = document.querySelector("[data-archive-filter]");
+  // Filtro instantâneo nas listagens (/arquivo/ e /projetos/; também lê ?q= da URL)
+  var filterInput = document.querySelector("[data-list-filter]");
   if (filterInput) {
-    var listRoot = document.querySelector("[data-archive-list]");
-    var statusEl = document.querySelector("[data-archive-status]");
-    var emptyEl = document.querySelector("[data-archive-empty]");
+    var listRoot = document.querySelector("[data-filter-list]");
+    var statusEl = document.querySelector("[data-filter-status]");
+    var emptyEl = document.querySelector("[data-filter-empty]");
     var applyFilter = function () {
       if (!listRoot) return;
       var q = normalizeText(filterInput.value.trim());
       var months = listRoot.querySelectorAll(".index-month");
       var shown = 0;
-      for (var m = 0; m < months.length; m++) {
-        var rows = months[m].querySelectorAll(".index-row");
-        var monthShown = 0;
-        for (var r = 0; r < rows.length; r++) {
-          var hay = normalizeText(rows[r].getAttribute("data-search"));
-          var ok = !q || hay.indexOf(q) !== -1;
-          rows[r].hidden = !ok;
-          if (ok) { shown++; monthShown++; }
+      if (months.length) {
+        for (var m = 0; m < months.length; m++) {
+          var rows = months[m].querySelectorAll(".index-row");
+          var monthShown = 0;
+          for (var r = 0; r < rows.length; r++) {
+            var hay = normalizeText(rows[r].getAttribute("data-search"));
+            var ok = !q || hay.indexOf(q) !== -1;
+            rows[r].hidden = !ok;
+            if (ok) { shown++; monthShown++; }
+          }
+          months[m].hidden = monthShown === 0;
         }
-        months[m].hidden = monthShown === 0;
+      } else {
+        var directRows = listRoot.querySelectorAll(".index-row");
+        for (var d = 0; d < directRows.length; d++) {
+          var dHay = normalizeText(directRows[d].getAttribute("data-search"));
+          var dOk = !q || dHay.indexOf(q) !== -1;
+          directRows[d].hidden = !dOk;
+          if (dOk) shown++;
+        }
       }
       if (emptyEl) emptyEl.hidden = shown > 0;
       if (statusEl) statusEl.textContent = q ? (shown + (shown === 1 ? " resultado" : " resultados")) : "";
@@ -366,24 +376,28 @@
     });
   }
 
-  // Toggle Lista | Grade na home
-  var postsSection = document.querySelector("[data-posts-view]");
-  var viewBtns = document.querySelectorAll("[data-view-btn]");
-  if (postsSection && viewBtns.length) {
-    var applyView = function (v) {
-      var mode = v === "grid" ? "grid" : "list";
-      postsSection.setAttribute("data-posts-view", mode);
-      for (var b = 0; b < viewBtns.length; b++) {
-        viewBtns[b].setAttribute("aria-pressed", viewBtns[b].getAttribute("data-view-btn") === mode ? "true" : "false");
+  // Toggle Lista | Grade padronizado (Projetos e Blog)
+  var viewSections = document.querySelectorAll("[data-view-section]");
+  for (var vs = 0; vs < viewSections.length; vs++) {
+    (function (section) {
+      var key = section.getAttribute("data-view-key") || "posts-view";
+      var btns = section.querySelectorAll("[data-view-btn]");
+      if (!btns.length) return;
+      var applyView = function (v) {
+        var mode = v === "grid" ? "grid" : "list";
+        section.setAttribute("data-view-section", mode);
+        for (var b = 0; b < btns.length; b++) {
+          btns[b].setAttribute("aria-pressed", btns[b].getAttribute("data-view-btn") === mode ? "true" : "false");
+        }
+      };
+      try { applyView(localStorage.getItem(key) || "list"); } catch (e) {}
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].addEventListener("click", function () {
+          var mode = this.getAttribute("data-view-btn");
+          applyView(mode);
+          try { localStorage.setItem(key, mode); } catch (e) {}
+        });
       }
-    };
-    try { applyView(localStorage.getItem("posts-view") || "list"); } catch (e) {}
-    for (var b = 0; b < viewBtns.length; b++) {
-      viewBtns[b].addEventListener("click", function () {
-        var mode = this.getAttribute("data-view-btn");
-        applyView(mode);
-        try { localStorage.setItem("posts-view", mode); } catch (e) {}
-      });
-    }
+    })(viewSections[vs]);
   }
 })();

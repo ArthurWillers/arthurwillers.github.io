@@ -52,6 +52,8 @@ export function parseFrontmatter(raw, filePath = "") {
     const value = line.slice(sep + 1).trim();
     if (key === "tags") {
       data.tags = parseList(value);
+    } else if (key === "stack") {
+      data.stack = parseList(value);
     } else if (key === "draft") {
       data.draft = value.toLowerCase() === "true";
     } else if (key === "justify") {
@@ -61,6 +63,7 @@ export function parseFrontmatter(raw, filePath = "") {
     }
   }
   if (!Array.isArray(data.tags)) data.tags = [];
+  if (!Array.isArray(data.stack)) data.stack = [];
   if (typeof data.draft !== "boolean") data.draft = false;
   if (typeof data.justify !== "boolean") data.justify = true;
 
