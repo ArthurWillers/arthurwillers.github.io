@@ -326,14 +326,14 @@ function readGitHistory(sourcePath) {
   }
 }
 
-function renderGitHistory(history) {
+function renderGitHistory(history, extraClass = "") {
   if (!history.length) return "";
   const items = history
     .map(
       (c) => `<li><time datetime="${escapeAttr(c.date)}">${escapeHtml(c.date)}</time><span class="post-history__msg">${escapeHtml(c.subject)}</span><a class="ext-link post-history__hash" href="${escapeAttr(`${REPO_URL}/commit/${c.hash}`)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(c.short)}${TLDR_EXT_ICON}</span></a></li>`,
     )
     .join("");
-  return `<details class="post-history">
+  return `<details class="post-history${extraClass ? ` ${extraClass}` : ""}">
   <summary>Histórico de alterações (${history.length})</summary>
   <ul class="post-history__list">${items}</ul>
 </details>`;
@@ -420,6 +420,7 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
     <p class="rail-title">Publicado</p>
     <p class="rail-meta"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time></p>
     ${updatedLabel ? `<p class="rail-meta">${escapeHtml(updatedLabel)}</p>` : ""}
+    ${renderGitHistory(history, "post-history--rail")}
     <p class="rail-meta">${minutes} min de leitura</p>
   </div>
   <div class="rail-block">
@@ -471,7 +472,7 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
     </header>
     ${renderTldr(post)}
     <div class="${contentClass(post)}">${renderedHtml}</div>
-    <div class="article-after">${nav}${relatedHtml}${renderGitHistory(history)}</div>
+    <div class="article-after">${nav}${relatedHtml}${renderGitHistory(history, isLong ? "post-history--inline" : "")}</div>
   </article>
   ${tocHtml}
 </div>`;

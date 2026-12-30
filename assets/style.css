@@ -1165,6 +1165,28 @@ html:not(.dark) .theme-icon--light {
     letter-spacing: 0.06em;
   }
   .rail-meta { margin: 0 0 0.25rem; color: var(--ink); font: 400 0.74rem/1.4 var(--mono); }
+  .article-page--long .post-history--inline { display: none; }
+  .post-history--rail {
+    margin: 0.45rem 0 0.55rem;
+    padding: 0.5rem 0;
+  }
+  .post-history--rail summary { font-size: 0.64rem; gap: 0.35rem; }
+  .post-history--rail .post-history__list {
+    margin-top: 0.5rem;
+    padding-top: 0.45rem;
+    max-height: 15rem;
+    overflow-y: auto;
+  }
+  .post-history--rail .post-history__list li {
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 0.4rem;
+    padding: 0.35rem 0;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+  .post-history--rail .post-history__list time,
+  .post-history--rail .post-history__hash { font-size: 0.64rem; }
+  .post-history--rail .post-history__msg { grid-column: 1 / -1; color: var(--ink-muted); }
   .rail-copy { width: 100%; justify-content: flex-start; margin-bottom: 0.45rem; }
   .rail-link {
     display: block;
