@@ -111,7 +111,7 @@ ${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" hr
     <div class="site-header__actions">
       <form class="header-search" action="https://duckduckgo.com/" method="get" role="search" data-site="${escapeAttr(site.host)}">
         ${ICONS.search}
-        <input type="search" name="q" spellcheck="false" autocomplete="off" aria-label="Buscar no site (DuckDuckGo)" placeholder="Buscar no site (DuckDuckGo)…">
+        <input type="search" name="q" spellcheck="false" autocomplete="off" aria-label="Buscar no site (DuckDuckGo)" placeholder="Buscar no site…">
         <input type="hidden" name="sites" value="${escapeAttr(site.host)}">
         <kbd>/</kbd>
       </form>
@@ -132,7 +132,7 @@ ${body}
       <p>&copy; ${year > site.since ? `${site.since}&ndash;${year}` : year} ${escapeHtml(site.author.name)}.</p>
     </div>
     <nav class="site-footer__links" aria-label="Navegação do rodapé">
-      <a href="/arquivo/">Arquivo completo</a>
+      <a href="/arquivo/">Arquivo</a>
       <a href="/tags/">Tags</a>
       <a class="footer-link" href="/rss.xml">${ICONS.rss}<span>RSS</span></a>
       <a href="/llms.txt">llms.txt</a>
