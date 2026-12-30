@@ -440,7 +440,7 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
   <ol>${headings
     .map((h) => `<li class="post-toc__l${h.level}"><a href="#${escapeAttr(h.id)}" data-toc-link="${escapeAttr(h.id)}">${escapeHtml(h.text)}</a></li>`)
     .join("")}</ol>
-  <button type="button" class="post-toc__top" data-back-to-top-inline aria-label="Voltar ao topo">Topo ↑</button>
+  <button type="button" class="post-toc__top" data-back-to-top-inline hidden aria-label="Voltar ao topo">Topo ↑</button>
 </aside>`
     : "";
   const longUi = isLong

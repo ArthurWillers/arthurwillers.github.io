@@ -1233,6 +1233,7 @@ html:not(.dark) .theme-icon--light {
     cursor: pointer;
     transition: color 150ms ease, border-color 150ms ease;
   }
+  .post-toc__top[hidden] { display: none; }
   .post-toc__top:hover,
   .post-toc__top:focus-visible { color: var(--secondary); border-color: var(--secondary); }
 }

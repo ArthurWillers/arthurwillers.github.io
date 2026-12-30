@@ -291,31 +291,26 @@
 
   // Progresso de leitura e voltar ao topo (posts longos)
   var progressBar = document.querySelector("[data-read-progress]");
-  var topBtn = document.querySelector("[data-back-to-top]");
-  if (progressBar || topBtn) {
+  var topBtns = document.querySelectorAll("[data-back-to-top], [data-back-to-top-inline]");
+  if (progressBar || topBtns.length) {
     var onScroll = function () {
       var doc = document.documentElement;
       var max = doc.scrollHeight - window.innerHeight;
       var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       if (progressBar) progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-      if (topBtn) topBtn.hidden = window.scrollY < 400;
+      var hideTop = window.scrollY <= 320;
+      for (var i = 0; i < topBtns.length; i++) topBtns[i].hidden = hideTop;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    if (topBtn) {
-      topBtn.addEventListener("click", function () {
+    for (var tb = 0; tb < topBtns.length; tb++) {
+      topBtns[tb].addEventListener("click", function () {
         window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       });
     }
   }
 
-  // Botão Topo inline no TOC lateral + destaque de seção ativa
-  var inlineTop = document.querySelector("[data-back-to-top-inline]");
-  if (inlineTop) {
-    inlineTop.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    });
-  }
+  // Destaque de seção ativa no TOC lateral
   var tocLinks = document.querySelectorAll("[data-toc-link]");
   if (tocLinks.length && "IntersectionObserver" in window) {
     var byId = {};
