@@ -66,6 +66,7 @@ export function renderLayout({
   tags = [],
   markdownPath = null,
   ogImage = null,
+  jsonLd = null,
 }) {
   const fullTitle = title ? `${title} · ${site.title}` : site.title;
   const canonicalUrl = site.url + path;
@@ -73,6 +74,9 @@ export function renderLayout({
   const ogTitle = title || site.title;
   const articleTags = ogType === "article" && Array.isArray(tags)
     ? tags.map((t) => `<meta property="article:tag" content="${escapeAttr(t)}">\n`).join("")
+    : "";
+  const jsonLdScript = jsonLd
+    ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/<\//g, "<\\/")}</script>\n`
     : "";
   const nav = site.nav
     .map((i) => `<a href="${escapeAttr(i.href)}"${isActive(i.href, path) ? ' aria-current="page"' : ""}>${escapeHtml(i.label)}</a>`)
@@ -108,13 +112,13 @@ ${publishedDate ? `<meta property="article:published_time" content="${escapeAttr
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/images/willers-logo.png">
 <link rel="alternate" type="application/rss+xml" title="${escapeAttr(site.title)}" href="/rss.xml">
-${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" href="${escapeAttr(markdownPath)}">\n` : ""}<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+${markdownPath ? `<link rel="alternate" type="text/markdown" title="Markdown" href="${escapeAttr(markdownPath)}">\n` : ""}${jsonLdScript}<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 <script>(function(){try{var t=localStorage.getItem("color-theme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.style.colorScheme=t}catch(e){}})();</script>
 </head>
 <body>
-<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 <header class="site-header">
   <nav class="shell site-header__inner" aria-label="Navegação principal">
     <a class="wordmark" href="/">${LOGO}<span>${escapeHtml(site.title)}</span></a>

@@ -638,6 +638,21 @@ Sitemap: ${site.url}/sitemap.xml
 
 // ---------- Build ----------
 
+const PERSON_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.author.name,
+  url: `${site.url}/`,
+  description: site.description,
+  sameAs: [site.author.github, site.author.linkedin, site.author.x],
+};
+
+const AUTHOR_REF = {
+  "@type": "Person",
+  name: site.author.name,
+  url: `${site.url}/`,
+};
+
 async function build() {
   await rm(distDir, { recursive: true, force: true });
   await mkdir(distDir, { recursive: true });
@@ -671,6 +686,7 @@ async function build() {
           : staticPageBody(page, "", md),
       markdownPath: md,
       ogImage,
+      jsonLd: isHome || page.slug === "sobre" ? PERSON_JSONLD : null,
     }));
     sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
   }
@@ -678,6 +694,19 @@ async function build() {
   for (const project of projects) {
     const md = await writeMarkdownCopy(project.route, project.title, [project.description, project.updated && `Atualizado em ${project.updated}`], project.body);
     const ogImage = await writeOgImage(`projeto-${project.slug}`, { title: project.title, subtitle: project.description, kind: "Projeto" });
+    const projHistory = readGitHistory(project.sourcePath);
+    const repoMatch = project.body.match(/https:\/\/github\.com\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)?/);
+    const projectJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      name: project.title,
+      description: project.description,
+      url: site.url + project.route,
+      inLanguage: site.language,
+      author: AUTHOR_REF,
+      ...(repoMatch ? { codeRepository: repoMatch[0] } : {}),
+      ...(projHistory[0]?.iso ? { dateModified: projHistory[0].iso } : {}),
+    };
     await writeRoute(project.route, renderLayout({
       title: project.title,
       description: project.description,
@@ -685,6 +714,7 @@ async function build() {
       body: staticPageBody(project, "Projeto", md, { showHistory: true }),
       markdownPath: md,
       ogImage,
+      jsonLd: projectJsonLd,
     }));
     if (!project.draft) sitemap.push({ route: project.route, lastmod: project.updated || null });
   }
@@ -701,6 +731,20 @@ async function build() {
     const post = posts[i];
     const md = await writeMarkdownCopy(post.route, post.title, [post.description, post.tldr && `TL;DR: ${post.tldr}`, `Publicado em ${post.date}`, post.tags.length && `Tags: ${post.tags.join(", ")}`], post.body);
     const ogImage = await writeOgImage(post.slug, { title: post.title, subtitle: post.description, kind: formatDateLong(post.date) });
+    const postHistory = readGitHistory(post.sourcePath);
+    const postJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.description,
+      url: site.url + post.route,
+      inLanguage: site.language,
+      datePublished: post.date,
+      dateModified: postHistory[0]?.iso || post.date,
+      image: site.url + ogImage,
+      author: AUTHOR_REF,
+      ...(post.tags.length ? { keywords: post.tags } : {}),
+    };
     await writeRoute(post.route, renderLayout({
       title: post.title,
       description: post.description,
@@ -711,6 +755,7 @@ async function build() {
       tags: post.tags,
       markdownPath: md,
       ogImage,
+      jsonLd: postJsonLd,
     }));
     if (!post.draft) sitemap.push({ route: post.route, lastmod: post.date });
   }
