@@ -1,10 +1,10 @@
 ---
 title: James
 slug: james
-description: Sistema pessoal self-hosted open source (GPL-3.0) — James 1 em uso diário e James 2 em planejamento.
+description: Sistema pessoal auto-hospedado de código aberto (GPL-3.0) — James 1 em uso diário e James 2 em planejamento.
 ---
 
-James é o meu sistema pessoal self-hosted, de código aberto sob licença GPL-3.0, organizado na organização [james-suite](https://github.com/james-suite).
+James é o meu sistema pessoal auto-hospedado (self-hosted), de código aberto sob licença GPL-3.0, mantido na organização [james-suite](https://github.com/james-suite).
 
 ## Estado atual
 
