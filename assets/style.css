@@ -1060,7 +1060,7 @@ html:not(.dark) .theme-icon--light {
     margin-inline: auto;
   }
   .article-page--long .article { margin-inline: 0; width: 100%; }
-  .article-page--long .back-to-top { display: none; }
+  .back-to-top { display: none; }
   .post-rail-left {
     display: block;
     position: sticky;
