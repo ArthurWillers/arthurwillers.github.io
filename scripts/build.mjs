@@ -741,6 +741,27 @@ Sitemap: ${site.url}/sitemap.xml
 
 // ---------- Build ----------
 
+const HOME_JSONLD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      name: site.author.name,
+      url: `${site.url}/`,
+      description: site.description,
+      sameAs: [site.author.github, site.author.linkedin, site.author.x],
+    },
+    {
+      "@type": "WebSite",
+      name: site.title,
+      url: `${site.url}/`,
+      description: site.description,
+      inLanguage: site.language,
+      author: { "@type": "Person", name: site.author.name, url: `${site.url}/` },
+    },
+  ],
+};
+
 const PERSON_JSONLD = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -789,7 +810,21 @@ async function build() {
           : staticPageBody(page, "", md),
       markdownPath: md,
       ogImage,
-      jsonLd: isHome || page.slug === "sobre" ? PERSON_JSONLD : null,
+      jsonLd: isHome
+        ? HOME_JSONLD
+        : page.slug === "sobre"
+          ? PERSON_JSONLD
+          : isProjectsIndex
+            ? {
+                "@context": "https://schema.org",
+                "@type": "CollectionPage",
+                name: page.title,
+                description: page.description,
+                url: site.url + page.route,
+                inLanguage: site.language,
+                author: AUTHOR_REF,
+              }
+            : null,
     }));
     sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
   }
@@ -843,6 +878,7 @@ async function build() {
       headline: post.title,
       description: post.description,
       url: site.url + post.route,
+      mainEntityOfPage: { "@type": "WebPage", "@id": site.url + post.route },
       inLanguage: site.language,
       datePublished: post.date,
       dateModified: postHistory[0]?.iso || post.date,

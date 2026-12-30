@@ -66,7 +66,7 @@ html.dark {
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
 
 html, body { background: var(--paper); color: var(--ink); }
 
@@ -1044,6 +1044,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
 }
 
 @media (max-width: 52rem) {
+  html { scroll-padding-top: 7.5rem; }
   .site-header__inner {
     flex-wrap: wrap;
     row-gap: 0;
