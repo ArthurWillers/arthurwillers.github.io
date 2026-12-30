@@ -1,4 +1,5 @@
 import { site } from "../site.config.mjs";
+import { bulkIcon } from "./icons.mjs";
 import { escapeAttr, escapeHtml, slugify } from "./markdown.mjs";
 
 const MONTHS_SHORT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -37,10 +38,15 @@ export function renderTags(tags = [], extraClass = "") {
 }
 
 const ICONS = {
-  search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
-  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  search: bulkIcon("search", { size: 16 }),
+  moon: bulkIcon("moon", { size: 18 }),
+  sun: bulkIcon("sun", { size: 18 }),
+  menu: bulkIcon("menu", { size: 20 }),
+  rss: bulkIcon("rss", { size: 15, className: "footer-link__icon" }),
+  github: bulkIcon("github", { size: 15, className: "footer-link__icon" }),
+  linkedin: bulkIcon("linkedin", { size: 15, className: "footer-link__icon" }),
+  x: bulkIcon("x", { size: 15, className: "footer-link__icon" }),
+  external: bulkIcon("external", { size: 13, className: "ext-icon" }),
 };
 
 const LOGO = `<svg class="wordmark__logo" viewBox="0 0 532 279" fill="none" aria-hidden="true" focusable="false"><path d="M437.983 266.635L10.9871 13.7351L267.767 267.605L521.637 10.8256L97.5502 268.575" stroke="currentColor" stroke-width="30" stroke-miterlimit="2.61313" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -126,11 +132,11 @@ ${body}
     <nav class="site-footer__links" aria-label="Navegação do rodapé">
       <a href="/arquivo/">Arquivo completo</a>
       <a href="/tags/">Tags</a>
-      <a href="/rss.xml">RSS</a>
+      <a class="footer-link" href="/rss.xml">${ICONS.rss}<span>RSS</span></a>
       <a href="/llms.txt">llms.txt</a>
-      <a href="${escapeAttr(site.author.github)}">GitHub</a>
-      <a href="${escapeAttr(site.author.linkedin)}">LinkedIn</a>
-      <a href="${escapeAttr(site.author.x)}">X</a>
+      <a class="footer-link ext-link" href="${escapeAttr(site.author.github)}" rel="noopener noreferrer">${ICONS.github}<span>GitHub</span>${ICONS.external}</a>
+      <a class="footer-link ext-link" href="${escapeAttr(site.author.linkedin)}" rel="noopener noreferrer">${ICONS.linkedin}<span>LinkedIn</span>${ICONS.external}</a>
+      <a class="footer-link ext-link" href="${escapeAttr(site.author.x)}" rel="noopener noreferrer">${ICONS.x}<span>X</span>${ICONS.external}</a>
     </nav>
   </div>
 </footer>

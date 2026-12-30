@@ -1,4 +1,6 @@
 // Pipeline próprio de frontmatter + Markdown para HTML, sem dependências externas.
+import { site } from "../site.config.mjs";
+import { bulkIcon } from "./icons.mjs";
 
 export function escapeHtml(value) {
   return String(value ?? "")
@@ -146,9 +148,19 @@ export function highlightCode(code, lang = "") {
   return out;
 }
 
-function isExternalUrl(href) {
-  return /^https?:\/\//i.test(href);
+export function isExternalUrl(href) {
+  if (!/^https?:\/\//i.test(href)) return false;
+  try {
+    const { hostname } = new URL(href);
+    const own = site.host.toLowerCase();
+    const h = hostname.toLowerCase();
+    return h !== own && h !== `www.${own}`;
+  } catch {
+    return true;
+  }
 }
+
+const EXTERNAL_ICON = bulkIcon("external", { size: 14, className: "ext-icon" });
 
 export function renderInline(text) {
   const codeSpans = [];
@@ -167,20 +179,21 @@ export function renderInline(text) {
       `<img src="${escapeAttr(href)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async"${title ? ` title="${escapeAttr(title)}"` : ""}>`,
   );
 
-  // Links: externos abrem normalmente (sem forçar target="_blank"), mantendo rel seguro se quiser.
+  // Links: externos recebem ícone bulk discreto e rel seguro, abrindo normalmente.
   src = src.replace(
     /\[([^\]]+)\]\(([^\s)]+)(?:\s+&quot;([^&]*)&quot;)?\)/g,
     (_, label, href, title) => {
       const safe = href.trim();
       if (/^javascript:/i.test(safe)) return label;
+      const external = isExternalUrl(safe);
       const attrs = [
         `href="${escapeAttr(safe)}"`,
         title ? `title="${escapeAttr(title)}"` : "",
-        isExternalUrl(safe) ? 'rel="noopener noreferrer"' : "",
+        external ? 'class="ext-link" rel="noopener noreferrer"' : "",
       ]
         .filter(Boolean)
         .join(" ");
-      return `<a ${attrs}>${label}</a>`;
+      return `<a ${attrs}>${label}${external ? EXTERNAL_ICON : ""}</a>`;
     },
   );
 

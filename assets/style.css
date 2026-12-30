@@ -5,52 +5,54 @@
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/jetbrains-mono.woff2") format("woff2"); }
 
 :root {
-  --paper: #fbf9f4;
-  --paper-muted: #f5f2eb;
-  --surface: #ffffff;
-  --ink: #1c211e;
-  --ink-muted: #525b54;
-  --primary: #1d4836;
-  --primary-strong: #123829;
-  --secondary: #9c3826;
-  --brass: #8c7847;
-  --border: #e2ddd3;
-  --border-strong: #d6cfc2;
-  --focus: #1d4836;
+  --paper: #f6f3ec;
+  --paper-muted: #ede8dc;
+  --surface: #fbf9f4;
+  --ink: #1f1d1a;
+  --ink-muted: #5a544c;
+  --primary: #1f1d1a;
+  --primary-strong: #12110f;
+  --secondary: #9c3d1e;
+  --secondary-hover: #7a2d14;
+  --brass: #8a7347;
+  --border: #ddd6c9;
+  --border-strong: #ccc4b4;
+  --focus: #9c3d1e;
   --shell: 72rem;
   --reading: 70ch;
   --radius: 4px;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --tok-c: #7a7d72;
-  --tok-s: #2f6b46;
-  --tok-k: #9c3826;
-  --tok-n: #8c5a1f;
-  --tok-t: #1d4836;
-  --tok-v: #3e5f8a;
+  --tok-c: #797268;
+  --tok-s: #7c4d24;
+  --tok-k: #9c3d1e;
+  --tok-n: #8a5a18;
+  --tok-t: #3c362e;
+  --tok-v: #5a486b;
   color-scheme: light;
 }
 
 html.dark {
-  --paper: #121312;
-  --paper-muted: #191b19;
-  --surface: #1e201e;
-  --ink: #f2efe9;
-  --ink-muted: #aaa69d;
-  --primary: #d8e9df;
+  --paper: #141311;
+  --paper-muted: #1b1917;
+  --surface: #201e1b;
+  --ink: #f0ece3;
+  --ink-muted: #a9a296;
+  --primary: #f0ece3;
   --primary-strong: #ffffff;
-  --secondary: #cf745b;
+  --secondary: #dc7b58;
+  --secondary-hover: #eba083;
   --brass: #c49e5d;
-  --border: #30332f;
-  --border-strong: #41453f;
-  --focus: #c49e5d;
-  --tok-c: #8b8a82;
-  --tok-s: #a6cf9f;
-  --tok-k: #e08d74;
-  --tok-n: #d9b36d;
-  --tok-t: #b9d8c6;
-  --tok-v: #9fbbe0;
+  --border: #322f2a;
+  --border-strong: #46413a;
+  --focus: #dc7b58;
+  --tok-c: #8e877c;
+  --tok-s: #d9a874;
+  --tok-k: #dc7b58;
+  --tok-n: #e0bc78;
+  --tok-t: #e3ddd1;
+  --tok-v: #bfa9d1;
   color-scheme: dark;
 }
 
@@ -70,6 +72,39 @@ body {
 }
 
 a { color: var(--primary); }
+
+::selection { background: color-mix(in srgb, var(--secondary) 22%, transparent); color: var(--ink); }
+
+.ext-link {
+  display: inline;
+}
+
+.ext-icon {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.1em;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.footer-link__icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.footer-link:hover .footer-link__icon {
+  color: var(--secondary);
+}
 
 :where(a, button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
@@ -125,7 +160,7 @@ a { color: var(--primary); }
 }
 .site-header__links a:hover,
 .site-header__links a[aria-current="page"] {
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--secondary);
   color: var(--primary);
 }
 
@@ -277,6 +312,39 @@ html.dark .theme-icon--dark { display: inline-flex; }
 .article-header .post-tags { margin: 0 0 0.8rem; }
 .article-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--ink-muted); font: 0.75rem/1.4 var(--sans); }
 .article-meta a { color: var(--primary); }
+
+::selection { background: color-mix(in srgb, var(--secondary) 22%, transparent); color: var(--ink); }
+
+.ext-link {
+  display: inline;
+}
+
+.ext-icon {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.1em;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.footer-link__icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.footer-link:hover .footer-link__icon {
+  color: var(--secondary);
+}
 .article-lead { margin: 0; color: var(--ink-muted); font: italic 400 1.2rem/1.5 var(--serif); }
 
 .content {
@@ -299,7 +367,7 @@ html.dark .theme-icon--dark { display: inline-flex; }
 .content strong { font-weight: 600; }
 .content hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 .content blockquote {
-  margin: 1.8rem 0; border-inline-start: 2px solid var(--primary);
+  margin: 1.8rem 0; border-inline-start: 2px solid var(--secondary);
   color: var(--ink-muted); padding: 0.2rem 0 0.2rem 1.25rem; font-style: italic;
 }
 .content blockquote p:last-child { margin-bottom: 0; }
