@@ -8,6 +8,7 @@ import {
   formatDateLong,
   formatDateShort,
   formatMonthYear,
+  LOGO,
   renderLayout,
   renderTags,
   tagRoute,
@@ -380,7 +381,13 @@ async function build() {
     title: "Página não encontrada",
     description: "Essa página não existe.",
     path: "/404.html",
-    body: `<div class="article-page"><article class="article"><header class="article-header"><h1>404</h1></header><div class="content"><p>Essa página não existe.</p><p><a href="/">Voltar pra home →</a></p></div></article></div>`,
+    body: `<div class="article-page"><article class="article not-found">
+  <div class="not-found__mark" aria-hidden="true">${LOGO}</div>
+  <p class="not-found__code">404</p>
+  <h1>Página não encontrada</h1>
+  <p class="not-found__text">Esse endereço não existe ou mudou de lugar.</p>
+  <p class="not-found__links"><a href="/">Voltar para o início</a> · <a href="/projetos/">Ver projetos</a> · <a href="/arquivo/">Arquivo</a></p>
+</article></div>`,
   }), "utf8");
 
   await writeFile(path.join(distDir, "rss.xml"), renderRss(published), "utf8");
