@@ -17,6 +17,10 @@ const PATHS = {
   // Menu mobile (badge quadrado padronizado + 3 barras iguais e centradas)
   menu: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><rect x="6.5" y="7.1" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="10.95" width="11" height="2.1" rx="1.05" fill="currentColor"/><rect x="6.5" y="14.8" width="11" height="2.1" rx="1.05" fill="currentColor"/>`,
 
+  // Copiar e confirmado (bulk: folha traseira em segunda opacidade + frente sólida / check em badge)
+  copy: `<rect x="4" y="4" width="11" height="12" rx="2.8" fill="currentColor" opacity="0.3"/><rect x="8.5" y="8" width="11.5" height="12.5" rx="2.8" fill="currentColor"/>`,
+  check: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path d="M7.6 12.4 10.6 15.4 16.6 8.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+
   // Controles de carrossel e navegação
   chevronLeft: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path class="i-chev-left" d="M13.75 7.5 9.25 12l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   chevronRight: `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor" opacity="0.24"/><path class="i-chev-right" d="M10.25 7.5 14.75 12l-4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,

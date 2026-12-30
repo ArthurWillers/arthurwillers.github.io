@@ -186,7 +186,7 @@ function contentClass(doc) {
   return doc.justify === false ? "content content--no-justify" : "content";
 }
 
-function staticPageBody(page, eyebrow = "") {
+function staticPageBody(page, eyebrow = "", mdPath = null) {
   const updated = page.updated
     ? `<div class="article-meta article-meta--mono"><span class="updated-at">Atualizado em ${escapeHtml(formatDateLong(page.updated))}</span></div>`
     : "";
@@ -196,6 +196,7 @@ function staticPageBody(page, eyebrow = "") {
       ${eyebrow ? `<p class="eyebrow">${escapeHtml(eyebrow)}</p>` : ""}
       <h1>${escapeHtml(page.title)}</h1>
       ${updated}
+      ${renderCopyMarkdownAction(mdPath)}
     </header>
     <div class="${contentClass(page)}">${renderMarkdown(page.body)}</div>
   </article>
@@ -211,6 +212,13 @@ function relatedPostsFor(post, allPosts) {
 }
 
 const TLDR_EXT_ICON = bulkIcon("external", { size: 14, className: "icon-external" });
+const MD_COPY_ICON = bulkIcon("copy", { size: 14, className: "copy-btn__icon copy-btn__icon--copy" });
+const MD_CHECK_ICON = bulkIcon("check", { size: 14, className: "copy-btn__icon copy-btn__icon--done" });
+
+function renderCopyMarkdownAction(mdPath) {
+  if (!mdPath) return "";
+  return `<div class="md-actions"><button type="button" class="copy-btn" data-copy-md="${escapeAttr(mdPath)}" aria-label="Copiar página em Markdown">${MD_COPY_ICON}${MD_CHECK_ICON}<span class="copy-btn__label">Copiar Markdown</span></button><a class="md-actions__raw" href="${escapeAttr(mdPath)}">Ver .md</a></div>`;
+}
 
 function renderTldr(post) {
   const articleUrl = `${site.url}${post.route}`;
@@ -251,7 +259,7 @@ function renderTldr(post) {
 </aside>`;
 }
 
-function postBody(post, newer, older, allPosts = []) {
+function postBody(post, newer, older, allPosts = [], mdPath = null) {
   const { words, minutes } = calculateReadingTime(post.body);
   const renderedHtml = renderMarkdown(post.body);
   const headings = extractHeadings(renderedHtml);
@@ -285,6 +293,7 @@ function postBody(post, newer, older, allPosts = []) {
       <h1>${escapeHtml(post.title)}</h1>
       ${renderTags(post.tags)}
       <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time><span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
+      ${renderCopyMarkdownAction(mdPath)}
     </header>
     ${renderTldr(post)}
     <div class="${contentClass(post)}">${renderedHtml}</div>
@@ -461,7 +470,7 @@ async function build() {
       title: isHome ? "" : page.title,
       description: page.description,
       path: page.route,
-      body: isHome ? homeBody(page, posts) : staticPageBody(page),
+      body: isHome ? homeBody(page, posts) : staticPageBody(page, "", md),
       markdownPath: md,
     }));
     sitemap.push({ route: page.route, lastmod: page.updated || (isHome && published[0]?.date) || null });
@@ -474,7 +483,7 @@ async function build() {
       title: project.title,
       description: project.description,
       path: project.route,
-      body: staticPageBody(project, "Projeto"),
+      body: staticPageBody(project, "Projeto", md),
       markdownPath: md,
       ogImage,
     }));
@@ -492,7 +501,7 @@ async function build() {
       title: post.title,
       description: post.description,
       path: post.route,
-      body: postBody(post, posts[i - 1], posts[i + 1], posts),
+      body: postBody(post, posts[i - 1], posts[i + 1], posts, md),
       ogType: "article",
       publishedDate: post.date,
       markdownPath: md,

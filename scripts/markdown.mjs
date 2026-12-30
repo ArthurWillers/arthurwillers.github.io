@@ -182,6 +182,8 @@ export function isExternalUrl(href) {
 }
 
 const EXTERNAL_ICON = bulkIcon("external", { size: 14, className: "icon-external" });
+const COPY_ICON = bulkIcon("copy", { size: 14, className: "copy-btn__icon copy-btn__icon--copy" });
+const CHECK_ICON = bulkIcon("check", { size: 14, className: "copy-btn__icon copy-btn__icon--done" });
 const PREV_ICON = bulkIcon("chevronLeft", { size: 22 });
 const NEXT_ICON = bulkIcon("chevronRight", { size: 22 });
 
@@ -312,7 +314,7 @@ export function renderMarkdown(markdown) {
       const codeText = codeLines.join("\n");
       const langClass = lang ? ` class="language-${escapeAttr(lang)}"` : "";
       const label = `<span class="code-lang">${escapeHtml(lang || "texto")}</span>`;
-      const copyBtn = `<button type="button" class="code-copy" data-copy-code aria-label="Copiar código">Copiar</button>`;
+      const copyBtn = `<button type="button" class="copy-btn code-copy" data-copy-code aria-label="Copiar código">${COPY_ICON}${CHECK_ICON}<span class="copy-btn__label">Copiar</span></button>`;
       blocks.push(`<div class="code-block"><div class="code-block__head">${label}${copyBtn}</div><pre><code${langClass}>${highlightCode(codeText, lang)}</code></pre></div>`);
       continue;
     }

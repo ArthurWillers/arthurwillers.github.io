@@ -651,24 +651,56 @@ html.dark .theme-icon--dark { display: inline-flex; }
   letter-spacing: 0.04em;
   user-select: none;
 }
-.code-copy {
+.copy-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 4.8rem;
-  height: 1.65rem;
-  border: 1px solid var(--border-strong);
+  gap: 0.35rem;
+  height: 1.75rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border);
   border-radius: 3px;
-  background: var(--paper-muted);
-  color: var(--primary);
-  font: 500 0.66rem/1 var(--mono);
+  background: transparent;
+  color: var(--ink-muted);
+  font: 500 0.68rem/1 var(--mono);
   cursor: pointer;
-  padding: 0 0.45rem;
-  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
-.code-copy:hover,
-.code-copy:focus-visible { border-color: var(--secondary); color: var(--secondary); }
-.code-copy.is-copied { border-color: var(--secondary); color: var(--secondary); }
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--secondary);
+  color: var(--secondary);
+  background: color-mix(in srgb, var(--secondary) 6%, transparent);
+}
+.copy-btn.is-copied {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+.copy-btn__icon { width: 0.875rem; height: 0.875rem; flex: none; }
+.copy-btn__icon--done,
+.copy-btn.is-copied .copy-btn__icon--copy { display: none; }
+.copy-btn.is-copied .copy-btn__icon--done { display: inline-block; }
+
+.code-copy { min-width: 5.5rem; }
+
+.md-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+.md-actions .copy-btn { min-width: 9.6rem; }
+.md-actions__raw {
+  color: var(--ink-muted);
+  font: 500 0.68rem/1 var(--mono);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 1px;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.md-actions__raw:hover,
+.md-actions__raw:focus-visible { color: var(--secondary); border-bottom-color: var(--secondary); }
 .content .code-block pre {
   margin: 0;
   border: 0;

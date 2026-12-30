@@ -96,6 +96,33 @@
     })(carousels[i]);
   }
 
+  // Helper de cópia com feedback visual sem layout shift
+  function writeClipboard(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onDone).catch(function () {});
+      return;
+    }
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); onDone(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function flashCopied(btn, idleLabel) {
+    var lbl = btn.querySelector(".copy-btn__label");
+    if (lbl) lbl.textContent = "Copiado";
+    btn.classList.add("is-copied");
+    window.clearTimeout(btn._t);
+    btn._t = window.setTimeout(function () {
+      if (lbl) lbl.textContent = idleLabel;
+      btn.classList.remove("is-copied");
+    }, 1800);
+  }
+
   // Copiar bloco de código
   var copyBtns = document.querySelectorAll("[data-copy-code]");
   for (var c = 0; c < copyBtns.length; c++) {
@@ -104,28 +131,21 @@
       var block = btn.closest(".code-block");
       var code = block && block.querySelector("pre code");
       if (!code) return;
-      var text = code.textContent || "";
-      function done() {
-        btn.textContent = "Copiado";
-        btn.classList.add("is-copied");
-        window.clearTimeout(btn._t);
-        btn._t = window.setTimeout(function () {
-          btn.textContent = "Copiar";
-          btn.classList.remove("is-copied");
-        }, 1800);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(function () {});
-      } else {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); done(); } catch (e) {}
-        document.body.removeChild(ta);
-      }
+      writeClipboard(code.textContent || "", function () { flashCopied(btn, "Copiar"); });
+    });
+  }
+
+  // Copiar Markdown inteiro da página
+  var mdBtns = document.querySelectorAll("[data-copy-md]");
+  for (var m = 0; m < mdBtns.length; m++) {
+    mdBtns[m].addEventListener("click", function () {
+      var btn = this;
+      var url = btn.getAttribute("data-copy-md");
+      if (!url) return;
+      fetch(url)
+        .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+        .then(function (md) { writeClipboard(md, function () { flashCopied(btn, "Copiar Markdown"); }); })
+        .catch(function () {});
     });
   }
 
