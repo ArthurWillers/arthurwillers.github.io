@@ -162,6 +162,7 @@ ${body}
     </nav>
   </div>
 </footer>
+<script src="/assets/icon-motion-runtime.js" defer></script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>

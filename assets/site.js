@@ -241,26 +241,38 @@
     })(carousels[i]);
   }
 
-  // Helper de cópia com feedback visual sem layout shift
-  function writeClipboard(text, onDone) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(onDone).catch(function () {});
-      return;
-    }
+  // Helper de cópia com feedback visual sem layout shift (fallback síncrono se Clipboard API falhar)
+  function fallbackCopy(text, onDone) {
     var ta = document.createElement("textarea");
     ta.value = text;
+    ta.setAttribute("readonly", "");
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); onDone(); } catch (e) {}
+    try {
+      if (document.execCommand("copy") && onDone) onDone();
+    } catch (e) {}
     document.body.removeChild(ta);
+  }
+
+  function writeClipboard(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onDone, function () {
+        fallbackCopy(text, onDone);
+      });
+      return;
+    }
+    fallbackCopy(text, onDone);
   }
 
   function flashCopied(btn, idleLabel) {
     var lbl = btn.querySelector(".copy-btn__label");
     if (lbl) lbl.textContent = "Copiado";
     btn.classList.add("is-copied");
+    if (window.triggerIcon) {
+      window.triggerIcon(btn.querySelector(".copy-btn__icon--done"));
+    }
     window.clearTimeout(btn._t);
     btn._t = window.setTimeout(function () {
       if (lbl) lbl.textContent = idleLabel;
@@ -291,6 +303,37 @@
         .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
         .then(function (md) { writeClipboard(md, function () { flashCopied(btn, "Copiar Markdown"); }); })
         .catch(function () {});
+    });
+  }
+
+  // Gemini TL;DR: copia o prompt antes de abrir o app/site (Gemini ignora ?q= na URL)
+  var aiCopyLinks = document.querySelectorAll("[data-ai-copy-prompt]");
+  for (var a = 0; a < aiCopyLinks.length; a++) {
+    aiCopyLinks[a].addEventListener("click", function () {
+      var link = this;
+      var prompt = link.getAttribute("data-ai-copy-prompt");
+      if (!prompt) return;
+      var box = link.closest("[data-tldr-box]");
+      var status = box && box.querySelector("[data-tldr-status]");
+      var defaultText = status && (status.getAttribute("data-default-text") || status.textContent);
+      if (status && !status.getAttribute("data-default-text")) {
+        status.setAttribute("data-default-text", defaultText);
+      }
+      writeClipboard(prompt, function () {
+        link.classList.add("is-copied");
+        if (status) {
+          status.textContent = "Prompt copiado — cole no Gemini.";
+          status.classList.add("is-copied");
+        }
+        window.clearTimeout(link._t);
+        link._t = window.setTimeout(function () {
+          link.classList.remove("is-copied");
+          if (status && defaultText) {
+            status.textContent = defaultText;
+            status.classList.remove("is-copied");
+          }
+        }, 4500);
+      });
     });
   }
 

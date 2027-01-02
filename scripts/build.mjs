@@ -112,7 +112,7 @@ function renderRow(post) {
   return `<li class="index-row" data-search="${escapeAttr(searchBlob)}">
   <time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateShort(post.date))}</time>
   <div class="index-row__body">
-    <h3><a href="${escapeAttr(post.route)}">${escapeHtml(post.title)}</a>${draftBadge}</h3>
+    <h3><a href="${escapeAttr(post.route)}" style="view-transition-name: post-title-${escapeAttr(post.slug)}">${escapeHtml(post.title)}</a>${draftBadge}</h3>
     ${post.description ? `<p>${escapeHtml(post.description)}</p>` : ""}
   </div>
   ${renderTags(post.tags, "index-row__tags")}
@@ -295,9 +295,15 @@ function relatedPostsFor(post, allPosts) {
     .slice(0, 3);
 }
 
-const TLDR_EXT_ICON = bulkIcon("external", { size: 14, className: "icon-external" });
+const TLDR_EXT_ICON = bulkIcon("external", { size: 13, className: "icon-external" });
 const MD_COPY_ICON = bulkIcon("copy", { size: 14, className: "copy-btn__icon copy-btn__icon--copy" });
 const MD_CHECK_ICON = bulkIcon("check", { size: 14, className: "copy-btn__icon copy-btn__icon--done" });
+const AI_ICONS = {
+  claude: bulkIcon("claude", { size: 16, className: "tldr-btn__icon" }),
+  chatgpt: bulkIcon("chatgpt", { size: 16, className: "tldr-btn__icon" }),
+  gemini: bulkIcon("gemini", { size: 16, className: "tldr-btn__icon" }),
+  grok: bulkIcon("grok", { size: 16, className: "tldr-btn__icon" }),
+};
 
 const REPO_URL = "https://github.com/ArthurWillers/arthurwillers.github.io";
 
@@ -375,7 +381,7 @@ function renderCopyMarkdownAction(mdPath) {
   return `<div class="md-actions"><button type="button" class="copy-btn" data-copy-md="${escapeAttr(mdPath)}" aria-label="Copiar página em Markdown">${MD_COPY_ICON}${MD_CHECK_ICON}<span class="copy-btn__label">Copiar Markdown</span></button><a class="md-actions__raw" href="${escapeAttr(mdPath)}">Ver .md</a></div>`;
 }
 
-function renderTldr(post) {
+function buildTldrData(post) {
   const articleUrl = `${site.url}${post.route}`;
   const mdUrl = `${articleUrl}index.md`;
   const prompt = [
@@ -387,15 +393,26 @@ function renderTldr(post) {
     "3) Sugira uma boa pergunta de continuação que eu possa fazer aqui sobre o assunto.",
   ].join("\n");
   const q = encodeURIComponent(prompt);
+  // Gemini ignora ?q= tanto no app mobile quanto na web; copiamos o prompt ao clicar e abrimos para colar.
   const providers = [
-    { name: "Claude", href: `https://claude.ai/new?q=${q}` },
-    { name: "ChatGPT", href: `https://chatgpt.com/?q=${q}` },
-    { name: "Gemini", href: `https://gemini.google.com/app?q=${q}` },
-    { name: "Grok", href: `https://grok.com/?q=${q}` },
+    { id: "claude", name: "Claude", href: `https://claude.ai/new?q=${q}`, copyPrompt: false },
+    { id: "chatgpt", name: "ChatGPT", href: `https://chatgpt.com/?q=${q}`, copyPrompt: false },
+    { id: "gemini", name: "Gemini", href: "https://gemini.google.com/app", copyPrompt: true },
+    { id: "grok", name: "Grok", href: `https://grok.com/?q=${q}`, copyPrompt: false },
   ];
-  const links = providers
-    .map((p) => `<a class="ext-link" href="${escapeAttr(p.href)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(p.name)}${TLDR_EXT_ICON}</span></a>`)
-    .join('<span aria-hidden="true">·</span>');
+  return { prompt, providers };
+}
+
+function renderProviderLink(p, prompt, extraClass = "tldr-btn") {
+  const copyAttrs = p.copyPrompt
+    ? ` data-ai-copy-prompt="${escapeAttr(prompt)}" title="Copia o prompt e abre o Gemini para colar" aria-label="${escapeAttr(`${p.name} (copia o prompt e abre para colar)`)}"`
+    : "";
+  return `<a class="ext-link ${extraClass}" href="${escapeAttr(p.href)}" target="_blank" rel="noopener noreferrer"${copyAttrs}>${AI_ICONS[p.id]}<span>${escapeHtml(p.name)}</span>${TLDR_EXT_ICON}</a>`;
+}
+
+function renderTldr(post) {
+  const { prompt, providers } = buildTldrData(post);
+  const links = providers.map((p) => renderProviderLink(p, prompt, "tldr-btn")).join("");
 
   const raw = String(post.tldr || "").trim();
   const manual = raw
@@ -407,10 +424,14 @@ function renderTldr(post) {
       })()
     : "";
 
-  return `<aside class="post-tldr" aria-label="TL;DR">
+  return `<aside class="post-tldr" aria-label="TL;DR" data-tldr-box>
   <p class="eyebrow">TL;DR</p>
   ${manual}
-  <p class="post-tldr__ai"><span>Sem tempo para ler agora? Resuma no</span> ${links}</p>
+  <div class="post-tldr__ai">
+    <span class="post-tldr__label">Sem tempo para ler agora? Resuma com IA:</span>
+    <div class="post-tldr__providers">${links}</div>
+    <p class="post-tldr__hint" data-tldr-status aria-live="polite">No Gemini, clicar copia o prompt automaticamente para você colar lá.</p>
+  </div>
 </aside>`;
 }
 
@@ -419,24 +440,8 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
   const renderedHtml = renderMarkdown(post.body);
   const headings = extractHeadings(renderedHtml);
   const isLong = words >= 400 && headings.length >= 3;
-  const articleUrl = `${site.url}${post.route}`;
-  const mdUrl = `${articleUrl}index.md`;
-  const prompt = [
-    `Leia o artigo completo em ${articleUrl} (versão em Markdown puro disponível em ${mdUrl}).`,
-    "",
-    "Depois de ler o conteúdo real do artigo, faça o seguinte:",
-    "1) Resuma os pontos principais e a conclusão.",
-    "2) Diga que detalhes técnicos ou exemplos o leitor perde se não ler o texto inteiro.",
-    "3) Sugira uma boa pergunta de continuação que eu possa fazer aqui sobre o assunto.",
-  ].join("\n");
-  const q = encodeURIComponent(prompt);
-  const aiRailLinks = [
-    { name: "Resumir no Gemini", href: `https://gemini.google.com/app?q=${q}` },
-    { name: "Resumir no Claude", href: `https://claude.ai/new?q=${q}` },
-    { name: "Resumir no ChatGPT", href: `https://chatgpt.com/?q=${q}` },
-  ]
-    .map((p) => `<a class="ext-link rail-link" href="${escapeAttr(p.href)}" target="_blank" rel="noopener noreferrer"><span class="ext-tail">${escapeHtml(p.name)}${TLDR_EXT_ICON}</span></a>`)
-    .join("");
+  const { prompt, providers } = buildTldrData(post);
+  const aiRailLinks = providers.map((p) => renderProviderLink(p, prompt, "rail-link rail-link--ai")).join("");
 
   const history = readGitHistory(post.sourcePath);
   const lastCommit = history.length > 1 || (history[0]?.date && history[0].date > post.date) ? history[0] : null;
@@ -458,9 +463,10 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
     <p class="rail-title">Ações</p>
     ${mdPath ? `<button type="button" class="copy-btn rail-copy" data-copy-md="${escapeAttr(mdPath)}" aria-label="Copiar página em Markdown">${MD_COPY_ICON}${MD_CHECK_ICON}<span class="copy-btn__label">Copiar Markdown</span></button><a class="rail-link" href="${escapeAttr(mdPath)}">Ver .md</a>` : ""}
   </div>
-  <div class="rail-block">
+  <div class="rail-block" data-tldr-box>
     <p class="rail-title">TL;DR</p>
     ${aiRailLinks}
+    <p class="rail-hint" data-tldr-status aria-live="polite">Gemini: copia o prompt para colar lá.</p>
   </div>
 </aside>`
     : "";
@@ -496,7 +502,7 @@ function postBody(post, newer, older, allPosts = [], mdPath = null) {
   ${leftRailHtml}
   <article class="article">
     <header class="article-header">
-      <h1>${escapeHtml(post.title)}</h1>
+      <h1 style="view-transition-name: post-title-${escapeAttr(post.slug)}">${escapeHtml(post.title)}</h1>
       ${renderTags(post.tags)}
       <div class="article-meta article-meta--mono"><time datetime="${escapeAttr(post.date)}">${escapeHtml(formatDateLong(post.date))}</time>${updatedMeta}<span aria-hidden="true">·</span><span>${minutes} min de leitura</span>${post.draft ? '<span aria-hidden="true">·</span><span>rascunho</span>' : ""}</div>
       ${renderCopyMarkdownAction(mdPath)}
